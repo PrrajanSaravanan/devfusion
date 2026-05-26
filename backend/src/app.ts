@@ -5,6 +5,15 @@ import morgan from "morgan";
 import routes from "./routes/index.js";
 import { notFound, errorHandler } from "./middleware/error.js";
 
+function getAllowedOrigins(): string[] {
+  const raw = process.env.CLIENT_ORIGIN;
+  if (!raw) return ["http://localhost:5173"];
+  return raw
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
 export function createApp() {
   const app = express();
 
@@ -12,7 +21,21 @@ export function createApp() {
   app.use(helmet());
   app.use(
     cors({
-      origin: process.env.CLIENT_ORIGIN ?? "http://localhost:5173",
+      origin: (origin, cb) => {
+        const allowed = getAllowedOrigins();
+        // allow non-browser clients (curl/postman) with no Origin header
+        if (!origin) return cb(null, true);
+        // Dev quality-of-life: Vite may hop ports (8080→8081, etc.)
+        if (
+          process.env.NODE_ENV !== "production" &&
+          /^https?:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin)
+        ) {
+          return cb(null, true);
+        }
+        if (allowed.includes("*")) return cb(null, true);
+        if (allowed.includes(origin)) return cb(null, true);
+        return cb(new Error(`CORS blocked origin: ${origin}`));
+      },
       credentials: true,
     })
   );

@@ -2,7 +2,7 @@ import mongoose from "mongoose";
 
 export async function connectDB(): Promise<void> {
   const uri = process.env.MONGODB_URI;
-  if (!uri) throw new Error("MONGODB_URI is not set");
+  const allowMemory = process.env.USE_IN_MEMORY_DB === "true";
 
   mongoose.connection.on("connected", () =>
     console.log("✅  MongoDB connected:", mongoose.connection.name)
@@ -11,5 +11,21 @@ export async function connectDB(): Promise<void> {
     console.error("❌  MongoDB error:", err)
   );
 
-  await mongoose.connect(uri);
+  if (uri) {
+    try {
+      await mongoose.connect(uri);
+      return;
+    } catch (err) {
+      if (!allowMemory) throw err;
+      console.warn("⚠️  Failed to connect to MONGODB_URI, falling back to in-memory DB.");
+      console.warn(err);
+    }
+  } else if (!allowMemory) {
+    throw new Error("MONGODB_URI is not set (set USE_IN_MEMORY_DB=true to use in-memory DB)");
+  }
+
+  const { MongoMemoryServer } = await import("mongodb-memory-server");
+  const mem = await MongoMemoryServer.create();
+  const memUri = mem.getUri();
+  await mongoose.connect(memUri);
 }
