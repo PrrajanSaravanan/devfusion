@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { authenticate } from "../middleware/auth.js";
+import { cachePublic } from "../middleware/cache.js";
 import { validate } from "../middleware/validate.js";
 import {
   listProjects, getProjectById, createProject, createProjectSchema,
@@ -11,7 +12,7 @@ import {
 
 const router = Router();
 
-router.get("/", listProjects);
+router.get("/", cachePublic(30), listProjects);
 router.get("/mine", authenticate, getMyProjects);
 router.get("/:id", getProjectById);
 router.post("/", authenticate, validate(createProjectSchema), createProject);

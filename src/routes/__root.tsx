@@ -119,13 +119,16 @@ function RootComponent() {
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
+    const token = getAccessToken();
+    if (!token) {
+      setHydrated(true);
+      return;
+    }
     hydrate().finally(() => setHydrated(true));
   }, [hydrate]);
 
-  // Show a centered spinner on the first render when there is a stored token
-  // but the user hasn't been loaded yet.
   const hasToken = typeof window !== "undefined" && !!getAccessToken();
-  const showSpinner = !hydrated && hasToken && !user && loading;
+  const showSpinner = hasToken && !hydrated && !user && loading;
 
   return (
     <QueryClientProvider client={queryClient}>

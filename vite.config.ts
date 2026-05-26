@@ -21,5 +21,14 @@ export default defineConfig({
         },
       },
     },
+    optimizeDeps: {
+      include: [
+        "react",
+        "react-dom",
+        "@tanstack/react-query",
+        "@tanstack/react-router",
+        "zustand",
+      ],
+    },
   },
 });

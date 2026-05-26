@@ -11,9 +11,14 @@ export async function connectDB(): Promise<void> {
     console.error("❌  MongoDB error:", err)
   );
 
+  const connectOpts = {
+    maxPoolSize: 10,
+    serverSelectionTimeoutMS: 8_000,
+  };
+
   if (uri) {
     try {
-      await mongoose.connect(uri);
+      await mongoose.connect(uri, connectOpts);
       return;
     } catch (err) {
       if (!allowMemory) throw err;
@@ -27,5 +32,5 @@ export async function connectDB(): Promise<void> {
   const { MongoMemoryServer } = await import("mongodb-memory-server");
   const mem = await MongoMemoryServer.create();
   const memUri = mem.getUri();
-  await mongoose.connect(memUri);
+  await mongoose.connect(memUri, connectOpts);
 }

@@ -116,6 +116,8 @@ export async function listFreelancers(req: Request, res: Response, next: NextFun
 
     const freelancers = await User.find(filter)
       .select("-passwordHash -refreshToken -skills")
+      .sort({ rating: -1, reviews: -1 })
+      .limit(100)
       .lean();
 
     res.json({ success: true, data: freelancers });

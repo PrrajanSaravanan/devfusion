@@ -40,6 +40,7 @@ export async function listProjects(req: Request, res: Response, next: NextFuncti
     const projects = await Project.find(filter)
       .populate("postedBy", "name avatar")
       .sort({ createdAt: -1 })
+      .limit(100)
       .lean();
 
     res.json({ success: true, data: projects });

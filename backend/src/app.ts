@@ -1,4 +1,5 @@
 import express from "express";
+import compression from "compression";
 import cors from "cors";
 import helmet from "helmet";
 import morgan from "morgan";
@@ -19,6 +20,7 @@ export function createApp() {
 
   // ── Security ──────────────────────────────────────────────────────────────────
   app.use(helmet());
+  app.use(compression());
   app.use(
     cors({
       origin: (origin, cb) => {
@@ -34,15 +36,15 @@ export function createApp() {
         }
         if (allowed.includes("*")) return cb(null, true);
         if (allowed.includes(origin)) return cb(null, true);
-        return cb(new Error(`CORS blocked origin: ${origin}`));
+        return cb(null, false);
       },
       credentials: true,
     })
   );
 
   // ── Logging ───────────────────────────────────────────────────────────────────
-  if (process.env.NODE_ENV !== "test") {
-    app.use(morgan("dev"));
+  if (process.env.NODE_ENV === "production") {
+    app.use(morgan("tiny"));
   }
 
   // ── Parsing ───────────────────────────────────────────────────────────────────

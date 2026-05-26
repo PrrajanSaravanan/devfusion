@@ -248,7 +248,8 @@ export function useConversations() {
     queryKey: ["conversations"],
     queryFn: () =>
       api.get<{ partner: ApiFreelancer; lastMessage: ApiMessage; unread: number }[]>("/messages"),
-    refetchInterval: 15_000,
+    refetchInterval: 30_000,
+    refetchIntervalInBackground: false,
   });
 }
 
@@ -257,7 +258,8 @@ export function useConversation(userId: string) {
     queryKey: ["messages", userId],
     queryFn: () => api.get<ApiMessage[]>(`/messages/${userId}`),
     enabled: !!userId,
-    refetchInterval: 8_000,
+    refetchInterval: 20_000,
+    refetchIntervalInBackground: false,
   });
 }
 
