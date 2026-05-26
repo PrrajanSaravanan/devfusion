@@ -2,7 +2,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { motion } from "framer-motion";
 import { useState } from "react";
 import {
-  LayoutDashboard, FolderOpen, Search, FileText, ShieldCheck, FileSignature,
+  LayoutDashboard, FolderOpen, Search, FileText, FileSignature,
   Wallet, MessageSquare, Users, Settings, PlusCircle, BookmarkCheck,
   ListChecks, CreditCard, ChevronLeft, ChevronRight, LogOut,
 } from "lucide-react";
@@ -14,7 +14,6 @@ const freelancerItems = [
   { to: "/dashboard/portfolio", label: "Portfolio", icon: FolderOpen, color: "text-accent" },
   { to: "/marketplace", label: "Browse Projects", icon: Search, color: "text-neon-cyan" },
   { to: "/dashboard/proposals", label: "Proposals", icon: FileText, color: "text-chart-4" },
-  { to: "/dashboard/skills", label: "Skill Verification", icon: ShieldCheck, color: "text-neon-green" },
   { to: "/dashboard/contracts", label: "Contracts", icon: FileSignature, color: "text-chart-2" },
   { to: "/dashboard/earnings", label: "Earnings", icon: Wallet, color: "text-chart-3" },
   { to: "/dashboard/messages", label: "Messages", icon: MessageSquare, color: "text-primary", badge: 3 },

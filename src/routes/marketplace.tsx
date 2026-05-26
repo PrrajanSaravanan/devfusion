@@ -5,7 +5,8 @@ import { SiteNav } from "@/components/SiteNav";
 import { SiteFooter } from "@/components/SiteFooter";
 import { FreelancerCard } from "@/components/FreelancerCard";
 import { ProjectCard } from "@/components/ProjectCard";
-import { freelancers, projects } from "@/data/mock";
+import { freelancers as mockFreelancers, projects as mockProjects } from "@/data/mock";
+import { useFreelancers, useProjects } from "@/hooks/useApi";
 import { Search, SlidersHorizontal, Sparkles, Star, TrendingUp, X } from "lucide-react";
 
 export const Route = createFileRoute("/marketplace")({
@@ -29,17 +30,28 @@ function Marketplace() {
   const toggleFilter = (f: string) =>
     setActiveFilters((prev) => prev.includes(f) ? prev.filter((x) => x !== f) : [...prev, f]);
 
-  const filteredFreelancers = freelancers.filter((f) => {
-    const matchesQuery = !query || f.name.toLowerCase().includes(query.toLowerCase()) || f.title.toLowerCase().includes(query.toLowerCase()) || f.skills.some((s) => s.toLowerCase().includes(query.toLowerCase()));
-    const matchesCat = category === "All" || f.category === category;
-    return matchesQuery && matchesCat;
-  });
+  const { data: apiFrelancers } = useFreelancers({ category, search: query || undefined });
+  const { data: apiProjects } = useProjects({ category, search: query || undefined });
 
-  const filteredProjects = projects.filter((p) => {
-    const matchesQuery = !query || p.title.toLowerCase().includes(query.toLowerCase());
-    const matchesCat = category === "All" || p.category === category;
-    return matchesQuery && matchesCat;
-  });
+  // Fall back to mock data when backend is unreachable
+  const rawFreelancers = apiFrelancers ?? mockFreelancers;
+  const rawProjects = apiProjects ?? mockProjects;
+
+  const filteredFreelancers = apiFrelancers
+    ? rawFreelancers // server already filtered
+    : (rawFreelancers as typeof mockFreelancers).filter((f) => {
+        const matchesQuery = !query || f.name.toLowerCase().includes(query.toLowerCase()) || f.title.toLowerCase().includes(query.toLowerCase()) || (f.skills ?? []).some((s) => s.toLowerCase().includes(query.toLowerCase()));
+        const matchesCat = category === "All" || (f as any).category === category;
+        return matchesQuery && matchesCat;
+      });
+
+  const filteredProjects = apiProjects
+    ? rawProjects
+    : (rawProjects as typeof mockProjects).filter((p) => {
+        const matchesQuery = !query || p.title.toLowerCase().includes(query.toLowerCase());
+        const matchesCat = category === "All" || p.category === category;
+        return matchesQuery && matchesCat;
+      });
 
   return (
     <div className="min-h-screen bg-background">
@@ -61,7 +73,7 @@ function Marketplace() {
               </div>
               <h1 className="text-3xl font-bold tracking-tight sm:text-4xl font-display">Marketplace</h1>
               <p className="mt-1 text-sm text-muted-foreground">
-                {filteredFreelancers.length} freelancers · {filteredProjects.length} projects · Updated live
+                {filteredFreelancers.length} freelancers · {filteredProjects.length} projects · {apiFrelancers ? "Live" : "Demo"} data
               </p>
             </div>
             <div className="inline-flex rounded-2xl border border-white/10 bg-card/60 p-1.5 backdrop-blur-xl">
@@ -187,8 +199,8 @@ function Marketplace() {
                   AI Best Match for you today
                 </div>
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  {freelancers.slice(0, 3).map((f, i) => (
-                    <FreelancerCard key={f.id} f={f} index={i} />
+                  {rawFreelancers.slice(0, 3).map((f, i) => (
+                    <FreelancerCard key={(f as any)._id ?? (f as any).id} f={f as any} index={i} />
                   ))}
                 </div>
               </div>
@@ -205,7 +217,7 @@ function Marketplace() {
                   className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
                 >
                   {filteredFreelancers.map((f, i) => (
-                    <FreelancerCard key={f.id} f={f} index={i} />
+                    <FreelancerCard key={(f as any)._id ?? (f as any).id} f={f as any} index={i} />
                   ))}
                   {filteredFreelancers.length === 0 && (
                     <div className="col-span-3 rounded-2xl border border-white/10 bg-card/60 p-12 text-center backdrop-blur-xl">
@@ -224,7 +236,7 @@ function Marketplace() {
                   className="grid gap-4 md:grid-cols-2"
                 >
                   {filteredProjects.map((p, i) => (
-                    <ProjectCard key={p.id} p={p} index={i} />
+                    <ProjectCard key={(p as any)._id ?? (p as any).id} p={p as any} index={i} />
                   ))}
                 </motion.div>
               )}

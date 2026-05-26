@@ -10,13 +10,13 @@ import { Button } from "@/components/ui/button";
 const NAV_LINKS = [
   { label: "Marketplace", to: "/marketplace" },
   { label: "Community", to: "/community" },
-  { label: "AI Features", to: "/ai" },
   {
     label: "Product",
     children: [
-      { label: "Skill Verification", to: "/ai", desc: "AI-powered skill tests & badges" },
-      { label: "Proposal Scoring", to: "/ai", desc: "Rank proposals automatically" },
-      { label: "Project Scoping", to: "/ai", desc: "AI generates SOW & budget" },
+      { label: "Skill Verification", to: "/register", desc: "AI test when you add a skill — earn verified badges" },
+      { label: "Proposal Scoring", to: "/register", desc: "AI scores each proposal on clarity, relevance & value" },
+      { label: "Portfolio Review", to: "/register", desc: "AI analyses your portfolio and suggests improvements" },
+      { label: "Project Scoping", to: "/register", desc: "Describe your idea — AI generates scope & budget" },
     ],
   },
 ];

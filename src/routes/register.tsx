@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { motion, AnimatePresence } from "framer-motion";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -32,6 +32,8 @@ function Register() {
   const [role, setRole] = useState<string | null>(null);
   const [showPass, setShowPass] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [apiError, setApiError] = useState<string | null>(null);
+  const [step1Data, setStep1Data] = useState<Step1Data | null>(null);
 
   const {
     register,
@@ -39,16 +41,28 @@ function Register() {
     formState: { errors },
   } = useForm<Step1Data>({ resolver: zodResolver(step1Schema) });
 
+  const registerFn = useAuth((s) => s.register);
   const setGlobalRole = useAuth((s) => s.setRole);
+  const navigate = useNavigate();
 
-  const onStep1 = async (_data: Step1Data) => setStep(1);
+  const onStep1 = async (data: Step1Data) => {
+    setStep1Data(data);
+    setStep(1);
+  };
+
   const onFinish = async () => {
-    if (!role) return;
+    if (!role || !step1Data) return;
     setSubmitting(true);
-    await new Promise((r) => setTimeout(r, 1400));
-    setGlobalRole(role as any);
-    setStep(2);
-    setSubmitting(false);
+    setApiError(null);
+    try {
+      await registerFn(step1Data.name, step1Data.email, step1Data.password);
+      await setGlobalRole(role as any);
+      setStep(2);
+    } catch (err: unknown) {
+      setApiError(err instanceof Error ? err.message : "Registration failed. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const steps = ["Account", "Role", "Welcome"];
@@ -195,6 +209,12 @@ function Register() {
                   ))}
                 </div>
 
+                {apiError && (
+                  <div className="mt-4 rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+                    {apiError}
+                  </div>
+                )}
+
                 <button
                   disabled={!role || submitting}
                   onClick={onFinish}
@@ -233,11 +253,12 @@ function Register() {
                   Your TalentStage account is ready. Let's set up your profile.
                 </p>
                 <div className="mt-6 space-y-3">
-                  <Link to={role === "client" ? "/client" : "/dashboard"}>
-                    <button className="w-full rounded-xl bg-gradient-primary py-2.5 text-sm font-semibold text-white shadow-glow hover:opacity-90 transition">
-                      Go to Dashboard
-                    </button>
-                  </Link>
+                  <button
+                    onClick={() => navigate({ to: role === "client" ? "/client" : "/dashboard" })}
+                    className="w-full rounded-xl bg-gradient-primary py-2.5 text-sm font-semibold text-white shadow-glow hover:opacity-90 transition"
+                  >
+                    Go to Dashboard
+                  </button>
                   <Link to="/marketplace">
                     <button className="w-full rounded-xl border border-white/12 bg-white/5 py-2.5 text-sm font-medium hover:bg-white/10 transition">
                       Explore Marketplace

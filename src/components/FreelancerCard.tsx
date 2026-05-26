@@ -1,16 +1,36 @@
 import { motion } from "framer-motion";
 import { Star, MapPin, ShieldCheck, Zap } from "lucide-react";
-import type { Freelancer } from "@/data/mock";
 import { ProgressRing } from "@/components/ui/ProgressRing";
 import { Button } from "@/components/ui/button";
-import { Link } from "@tanstack/react-router";
+
+// Accepts both mock shape (id, skills, verified) and API shape (_id, topSkills, isVerified)
+type FreelancerLike = {
+  id?: string;
+  _id?: string;
+  name: string;
+  title: string;
+  avatar: string;
+  rating: number;
+  reviews: number;
+  hourlyRate: number;
+  skills?: string[];
+  topSkills?: string[];
+  match: number;
+  verified?: boolean;
+  isVerified?: boolean;
+  available: boolean;
+  location: string;
+  bio: string;
+};
 
 interface Props {
-  f: Freelancer;
+  f: FreelancerLike;
   index?: number;
 }
 
 export function FreelancerCard({ f, index = 0 }: Props) {
+  const skills = f.skills ?? f.topSkills ?? [];
+  const verified = f.verified ?? f.isVerified ?? false;
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -53,7 +73,7 @@ export function FreelancerCard({ f, index = 0 }: Props) {
           <div className="h-14 w-14 rounded-2xl border-2 border-background bg-gradient-primary flex items-center justify-center text-sm font-bold text-white shadow-glow">
             {f.avatar}
           </div>
-          {f.verified && (
+          {verified && (
             <div className="absolute -bottom-1 -right-1 rounded-full bg-background p-0.5">
               <ShieldCheck className="h-3.5 w-3.5 text-primary" />
             </div>
@@ -98,7 +118,7 @@ export function FreelancerCard({ f, index = 0 }: Props) {
 
         {/* Skills */}
         <div className="mt-3 flex flex-wrap gap-1.5">
-          {f.skills.map((skill) => (
+          {skills.map((skill) => (
             <span key={skill} className="skill-tag">
               {skill}
             </span>

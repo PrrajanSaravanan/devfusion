@@ -1,10 +1,25 @@
 import { motion } from "framer-motion";
 import { Clock, DollarSign, Users, Zap, ArrowRight } from "lucide-react";
-import type { Project } from "@/data/mock";
 import { Button } from "@/components/ui/button";
 
+// Accepts both mock shape (id, proposals) and API shape (_id, proposalsCount)
+type ProjectLike = {
+  id?: string;
+  _id?: string;
+  title: string;
+  budget: string;
+  skills: string[];
+  deadline: string;
+  proposals?: number;
+  proposalsCount?: number;
+  type: "Fixed" | "Hourly";
+  description: string;
+  category: string;
+  complexity: "Low" | "Medium" | "High";
+};
+
 interface Props {
-  p: Project;
+  p: ProjectLike;
   index?: number;
 }
 
@@ -15,7 +30,7 @@ const COMPLEXITY_COLOR: Record<string, string> = {
 };
 
 export function ProjectCard({ p, index = 0 }: Props) {
-  const complexity = (p as any).complexity ?? "Medium";
+  const complexity = p.complexity ?? "Medium";
 
   return (
     <motion.div
@@ -52,7 +67,7 @@ export function ProjectCard({ p, index = 0 }: Props) {
         {[
           { icon: DollarSign, label: "Budget", value: p.budget },
           { icon: Clock, label: "Timeline", value: p.deadline },
-          { icon: Users, label: "Proposals", value: String(p.proposals) },
+          { icon: Users, label: "Proposals", value: String(p.proposals ?? p.proposalsCount ?? 0) },
         ].map(({ icon: Icon, label, value }) => (
           <div key={label} className="rounded-xl border border-white/8 bg-white/4 p-2">
             <div className="flex items-center gap-1 text-[10px] text-muted-foreground">

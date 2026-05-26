@@ -5,7 +5,9 @@ import { DashboardShell } from "@/components/DashboardShell";
 import {
   TrendingUp, Users, Briefcase, DollarSign, Sparkles, Star, ArrowRight, Zap,
 } from "lucide-react";
-import { freelancers, budgetSeries } from "@/data/mock";
+import { freelancers as mockFreelancers, budgetSeries } from "@/data/mock";
+import { useFreelancers, useMyProjects } from "@/hooks/useApi";
+import { useAuth } from "@/store/auth";
 import { FreelancerCard } from "@/components/FreelancerCard";
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid,
@@ -17,12 +19,22 @@ export const Route = createFileRoute("/client/")({
 });
 
 function ClientDashboard() {
+  const user = useAuth((s) => s.user);
+  const { data: apiFreelancers } = useFreelancers();
+  const { data: myProjects } = useMyProjects();
+  const freelancers = apiFreelancers ?? mockFreelancers;
+  const activeProjects = myProjects?.filter((p) => p.status === "Open").length ?? 4;
+
   return (
-    <DashboardShell variant="client" title="Client Dashboard" subtitle="Manage your projects, proposals, and team.">
+    <DashboardShell
+      variant="client"
+      title={`${user ? `Welcome, ${user.name.split(" ")[0]}` : "Client Dashboard"}`}
+      subtitle="Manage your projects, proposals, and team."
+    >
       {/* Stats */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-5">
         {[
-          { label: "Active Projects", value: "4", delta: "2 near deadline", icon: Briefcase, color: "text-primary" },
+          { label: "Active Projects", value: String(activeProjects), delta: "2 near deadline", icon: Briefcase, color: "text-primary" },
           { label: "Pending Proposals", value: "31", delta: "8 new today", icon: Users, color: "text-accent" },
           { label: "Budget Spent", value: "$28.4k", delta: "of $45k budget", icon: DollarSign, color: "text-neon-green" },
           { label: "Avg AI Match", value: "91%", delta: "Across all hires", icon: Sparkles, color: "text-neon-pink" },
@@ -97,7 +109,7 @@ function ClientDashboard() {
         </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {freelancers.slice(0, 3).map((f, i) => (
-            <FreelancerCard key={f.id} f={f} index={i} />
+            <FreelancerCard key={(f as any)._id ?? (f as any).id} f={f as any} index={i} />
           ))}
         </div>
       </div>

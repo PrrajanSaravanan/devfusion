@@ -1,16 +1,26 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { DashboardShell } from "@/components/DashboardShell";
 import { Button } from "@/components/ui/button";
+import { useContracts } from "@/hooks/useApi";
 
-const items = [
+const MOCK_ITEMS = [
   { id: "ws-1", t: "AI Dashboard SaaS", c: "Aria Okafor", p: 62 },
   { id: "ws-1", t: "Brand identity", c: "Lina Haddad", p: 30 },
   { id: "ws-1", t: "RAG chatbot", c: "Yuki Tanaka", p: 85 },
 ];
 
-export const Route = createFileRoute("/client/projects")({
-  head: () => ({ meta: [{ title: "Active Projects — TalentStage" }] }),
-  component: () => (
+function ClientProjects() {
+  const { data: contracts } = useContracts();
+  const items = contracts
+    ? contracts.map((c) => ({
+        id: (c as any)._id,
+        t: (c as any).projectTitle,
+        c: (c as any).freelancer?.name ?? "Freelancer",
+        p: Math.round(((c as any).completedMilestones / (c as any).milestones) * 100),
+      }))
+    : MOCK_ITEMS;
+
+  return (
     <DashboardShell variant="client" title="Active projects" subtitle="Open the workspace to chat, share files, and review milestones.">
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {items.map((p) => (
@@ -28,5 +38,10 @@ export const Route = createFileRoute("/client/projects")({
         ))}
       </div>
     </DashboardShell>
-  ),
+  );
+}
+
+export const Route = createFileRoute("/client/projects")({
+  head: () => ({ meta: [{ title: "Active Projects — TalentStage" }] }),
+  component: ClientProjects,
 });

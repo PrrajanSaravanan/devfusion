@@ -3,7 +3,9 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useState } from "react";
 import { SiteNav } from "@/components/SiteNav";
 import { SiteFooter } from "@/components/SiteFooter";
-import { communityPosts, skillChallenges, mentors } from "@/data/mock";
+import { communityPosts as mockPosts, skillChallenges, mentors } from "@/data/mock";
+import { useCommunityPosts, useToggleLike } from "@/hooks/useApi";
+import { useAuth } from "@/store/auth";
 import {
   Users, Heart, MessageSquare, Award, TrendingUp, Sparkles,
   Plus, Clock, DollarSign, Star, BookOpen,
@@ -15,16 +17,13 @@ export const Route = createFileRoute("/community")({
 });
 
 function Community() {
-  const [likedPosts, setLikedPosts] = useState<Set<string>>(new Set());
   const [activeTab, setActiveTab] = useState<"feed" | "challenges" | "mentors">("feed");
+  const user = useAuth((s) => s.user);
+  const { data: apiPosts } = useCommunityPosts();
+  const toggleLikeMutation = useToggleLike();
 
-  const toggleLike = (id: string) => {
-    setLikedPosts((prev) => {
-      const next = new Set(prev);
-      next.has(id) ? next.delete(id) : next.add(id);
-      return next;
-    });
-  };
+  const posts = apiPosts ?? null;
+  const userId = user?.id;
 
   return (
     <div className="min-h-screen bg-background">
@@ -80,9 +79,23 @@ function Community() {
                   </div>
                 </div>
 
-                {communityPosts.map((post, i) => (
+                {(posts ?? mockPosts).map((post, i) => {
+                  // Normalize API vs mock post shape
+                  const isApi = "_id" in post;
+                  const id = isApi ? (post as any)._id : (post as any).id;
+                  const authorName = isApi ? (post as any).user?.name : (post as any).author;
+                  const avatarStr = isApi ? (post as any).user?.avatar : (post as any).avatar;
+                  const timeStr = isApi
+                    ? new Date((post as any).createdAt).toLocaleDateString()
+                    : (post as any).time;
+                  const likesArr: string[] = isApi ? (post as any).likes : [];
+                  const likeCount = isApi ? likesArr.length : (post as any).likes;
+                  const commentCount = isApi ? (post as any).comments?.length : (post as any).comments;
+                  const liked = isApi && userId ? likesArr.includes(userId) : false;
+
+                  return (
                   <motion.div
-                    key={post.id}
+                    key={id}
                     initial={{ opacity: 0, y: 16 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: i * 0.06 }}
@@ -90,11 +103,11 @@ function Community() {
                   >
                     <div className="flex items-start gap-3 mb-3">
                       <div className="h-10 w-10 shrink-0 rounded-xl bg-gradient-primary flex items-center justify-center text-xs font-bold text-white">
-                        {post.avatar}
+                        {avatarStr}
                       </div>
                       <div className="flex-1">
-                        <div className="text-sm font-semibold">{post.author}</div>
-                        <div className="text-[10px] text-muted-foreground">{post.time}</div>
+                        <div className="text-sm font-semibold">{authorName}</div>
+                        <div className="text-[10px] text-muted-foreground">{timeStr}</div>
                       </div>
                       <button className="rounded-lg border border-primary/25 bg-primary/8 px-2.5 py-1 text-[10px] font-semibold text-primary hover:bg-primary/15 transition">
                         Follow
@@ -111,20 +124,21 @@ function Community() {
 
                     <div className="mt-4 flex items-center gap-4 pt-3 border-t border-white/6">
                       <button
-                        onClick={() => toggleLike(post.id)}
-                        className={`flex items-center gap-1.5 text-xs transition ${likedPosts.has(post.id) ? "text-neon-pink" : "text-muted-foreground hover:text-foreground"}`}
+                        onClick={() => isApi && toggleLikeMutation.mutate(id)}
+                        className={`flex items-center gap-1.5 text-xs transition ${liked ? "text-neon-pink" : "text-muted-foreground hover:text-foreground"}`}
                       >
-                        <Heart className={`h-4 w-4 ${likedPosts.has(post.id) ? "fill-neon-pink" : ""}`} />
-                        {post.likes + (likedPosts.has(post.id) ? 1 : 0)}
+                        <Heart className={`h-4 w-4 ${liked ? "fill-neon-pink" : ""}`} />
+                        {likeCount}
                       </button>
                       <button className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition">
                         <MessageSquare className="h-4 w-4" />
-                        {post.comments}
+                        {commentCount}
                       </button>
                       <button className="ml-auto text-xs text-muted-foreground hover:text-foreground transition">Share</button>
                     </div>
                   </motion.div>
-                ))}
+                  );
+                })}
               </div>
 
               {/* Sidebar */}

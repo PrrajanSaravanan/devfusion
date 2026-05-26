@@ -8,8 +8,9 @@ import {
   AreaChart, Area, BarChart, Bar, PieChart, Pie, Cell,
   XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend,
 } from "recharts";
-import { earningsSeries, proposalSeries, categoryRevenue, transactions } from "@/data/mock";
+import { earningsSeries as mockSeries, proposalSeries, categoryRevenue, transactions as mockTransactions } from "@/data/mock";
 import { AnimatedCounter } from "@/components/ui/AnimatedCounter";
+import { useEarnings, useTransactions } from "@/hooks/useApi";
 
 export const Route = createFileRoute("/dashboard/earnings")({
   head: () => ({ meta: [{ title: "Earnings — TalentStage" }] }),
@@ -26,14 +27,23 @@ const TOOLTIP_STYLE = {
 };
 
 function Earnings() {
+  const { data: earningsData } = useEarnings();
+  const { data: txData } = useTransactions();
+
+  const earningsSeries = earningsData?.series?.map((s) => ({ m: s.month.slice(0, 3), v: s.amount })) ?? mockSeries;
+  const transactions = txData ?? mockTransactions;
+  const totalLifetime = earningsData?.total ?? 48210;
+  const thisMonth = earningsSeries[earningsSeries.length - 1]?.v ?? 9184;
+  const inEscrow = earningsData?.pending ?? 3500;
+
   return (
     <DashboardShell variant="freelancer" title="Earnings & Finance" subtitle="Track your income, withdrawals, and platform analytics.">
       {/* Top stats */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-6">
         {[
-          { label: "Total lifetime", value: 48210, prefix: "$", delta: "+24% YoY", color: "text-primary" },
-          { label: "This month", value: 9184, prefix: "$", delta: "+18%", color: "text-accent" },
-          { label: "In escrow", value: 3500, prefix: "$", delta: "2 milestones", color: "text-amber-400" },
+          { label: "Total lifetime", value: totalLifetime, prefix: "$", delta: "+24% YoY", color: "text-primary" },
+          { label: "This month", value: thisMonth, prefix: "$", delta: "+18%", color: "text-accent" },
+          { label: "In escrow", value: inEscrow, prefix: "$", delta: "2 milestones", color: "text-amber-400" },
           { label: "Avg per project", value: 7200, prefix: "$", delta: "Last 6 projects", color: "text-neon-green" },
         ].map(({ label, value, prefix, delta, color }) => (
           <div key={label} className="rounded-2xl border border-white/10 bg-card/60 p-5 backdrop-blur-xl">
@@ -144,7 +154,7 @@ function Earnings() {
         <div className="space-y-2">
           {transactions.map((tx, i) => (
             <motion.div
-              key={tx.id}
+              key={(tx as any)._id ?? (tx as any).id}
               initial={{ opacity: 0, x: -12 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: i * 0.04 }}
@@ -158,8 +168,12 @@ function Earnings() {
                   }
                 </div>
                 <div>
-                  <div className="text-sm font-medium">{tx.project}</div>
-                  <div className="text-[10px] text-muted-foreground">{tx.date}</div>
+                  <div className="text-sm font-medium">{(tx as any).description ?? (tx as any).project}</div>
+                  <div className="text-[10px] text-muted-foreground">
+                    {(tx as any).createdAt
+                      ? new Date((tx as any).createdAt).toLocaleDateString()
+                      : (tx as any).date}
+                  </div>
                 </div>
               </div>
               <div className="text-right">

@@ -23,8 +23,8 @@ export const Route = createFileRoute("/login")({
 
 function Login() {
   const [showPass, setShowPass] = useState(false);
-  const [loginRole, setLoginRole] = useState<"freelancer" | "client" | "both">("freelancer");
-  const { setRole } = useAuth();
+  const [apiError, setApiError] = useState<string | null>(null);
+  const login = useAuth((s) => s.login);
   const navigate = useNavigate();
   const {
     register,
@@ -33,10 +33,14 @@ function Login() {
   } = useForm<FormData>({ resolver: zodResolver(schema) });
 
   const onSubmit = async (data: FormData) => {
-    await new Promise((r) => setTimeout(r, 1200));
-    console.log(data);
-    setRole(loginRole);
-    navigate({ to: loginRole === "client" ? "/client" : "/dashboard" });
+    setApiError(null);
+    try {
+      await login(data.email, data.password);
+      const role = useAuth.getState().role;
+      navigate({ to: role === "client" ? "/client" : "/dashboard" });
+    } catch (err: unknown) {
+      setApiError(err instanceof Error ? err.message : "Login failed. Check your credentials.");
+    }
   };
 
   return (
@@ -128,38 +132,13 @@ function Login() {
             <div className="flex-1 h-px bg-white/10" />
           </div>
 
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-            {/* Role Selection */}
-            <div className="flex items-center gap-2 rounded-xl bg-white/5 p-1 border border-white/10">
-              <button
-                type="button"
-                onClick={() => setLoginRole("freelancer")}
-                className={`flex-1 rounded-lg py-2 text-sm font-medium transition ${
-                  loginRole === "freelancer" ? "bg-gradient-primary text-white shadow-glow" : "text-muted-foreground hover:text-foreground hover:bg-white/5"
-                }`}
-              >
-                Freelancer
-              </button>
-              <button
-                type="button"
-                onClick={() => setLoginRole("client")}
-                className={`flex-1 rounded-lg py-2 text-sm font-medium transition ${
-                  loginRole === "client" ? "bg-gradient-primary text-white shadow-glow" : "text-muted-foreground hover:text-foreground hover:bg-white/5"
-                }`}
-              >
-                Client
-              </button>
-              <button
-                type="button"
-                onClick={() => setLoginRole("both")}
-                className={`flex-1 rounded-lg py-2 text-sm font-medium transition ${
-                  loginRole === "both" ? "bg-gradient-primary text-white shadow-glow" : "text-muted-foreground hover:text-foreground hover:bg-white/5"
-                }`}
-              >
-                Both
-              </button>
+          {apiError && (
+            <div className="rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+              {apiError}
             </div>
+          )}
 
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             {/* Email */}
             <div>
               <label className="block text-xs font-medium mb-1.5">Email address</label>
