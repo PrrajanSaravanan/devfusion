@@ -198,8 +198,17 @@ export function useProjectProposals(projectId: string) {
 export function useSubmitProposal() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (data: { project: string; bid: number; timeline: string; coverLetter: string; deliverables?: string[] }) =>
+    mutationFn: (data: { projectId: string; bid: string; timeline: string; coverLetter: string; deliverables?: string[] }) =>
       api.post<ApiProposal>("/proposals", data),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["proposals"] }),
+  });
+}
+
+export function useUpdateProposalStatus() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, status }: { id: string; status: "Accepted" | "Rejected" }) =>
+      api.patch<ApiProposal>(`/proposals/${id}/status`, { status }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["proposals"] }),
   });
 }
@@ -280,6 +289,31 @@ export function useUserPortfolio(userId: string) {
   });
 }
 
+export function useCreatePortfolioItem() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (data: Partial<ApiPortfolio>) => api.post<ApiPortfolio>("/portfolio", data),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["portfolio", "mine"] }),
+  });
+}
+
+export function useUpdatePortfolioItem() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, data }: { id: string; data: Partial<ApiPortfolio> }) =>
+      api.put<ApiPortfolio>(`/portfolio/${id}`, data),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["portfolio", "mine"] }),
+  });
+}
+
+export function useDeletePortfolioItem() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => api.delete(`/portfolio/${id}`),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["portfolio", "mine"] }),
+  });
+}
+
 // ── Saved freelancers ─────────────────────────────────────────────────────────
 export function useSaved() {
   return useQuery({
@@ -346,6 +380,65 @@ export function useWithdraw() {
       qc.invalidateQueries({ queryKey: ["payments"] });
       qc.invalidateQueries({ queryKey: ["earnings"] });
     },
+  });
+}
+
+// ── Skills ────────────────────────────────────────────────────────────────────
+export type ApiSkill = {
+  _id: string;
+  name: string;
+  level: "Beginner" | "Intermediate" | "Advanced" | "Expert";
+  verified: boolean;
+  verifiedDate?: string;
+  score?: number | null;
+};
+
+export function useMySkills() {
+  return useQuery({
+    queryKey: ["skills"],
+    queryFn: () => api.get<ApiSkill[]>("/skills"),
+  });
+}
+
+export function useAddSkill() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (data: { name: string; level: string }) => api.post<ApiSkill[]>("/skills", data),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["skills"] }),
+  });
+}
+
+export function useDeleteSkill() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (skillId: string) => api.delete(`/skills/${skillId}`),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["skills"] }),
+  });
+}
+
+export function useVerifySkill() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ skillId, score }: { skillId: string; score: number }) =>
+      api.post<ApiSkill[]>(`/skills/${skillId}/verify`, { score }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["skills"] }),
+  });
+}
+
+// ── User profile update ───────────────────────────────────────────────────────
+export function useUpdateProfile() {
+  return useMutation({
+    mutationFn: (data: { name?: string; title?: string; bio?: string; location?: string; hourlyRate?: number; available?: boolean; topSkills?: string[] }) =>
+      api.put<unknown>("/users/me", data),
+  });
+}
+
+// ── Identity verification ─────────────────────────────────────────────────────
+export function useRequestVerification() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => api.post<{ verificationStatus: string }>("/users/me/verify"),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["me"] }),
   });
 }
 

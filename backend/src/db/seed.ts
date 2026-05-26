@@ -16,8 +16,7 @@ import { Transaction } from "../models/Transaction.js";
 import { Message } from "../models/Message.js";
 import { SavedFreelancer } from "../models/SavedFreelancer.js";
 import { CommunityPost } from "../models/CommunityPost.js";
-
-const PASSWORD_HASH = await bcrypt.hash("password123", 10);
+import { Review } from "../models/Review.js";
 
 // ── Users ────────────────────────────────────────────────────────────────────────
 
@@ -319,6 +318,8 @@ const COMMUNITY_DATA = [
 // ── Main seed function ──────────────────────────────────────────────────────────────
 
 async function seed() {
+  const PASSWORD_HASH = await bcrypt.hash("password123", 10);
+
   await connectDB();
   console.log("🌱  Seeding database…");
 
@@ -333,6 +334,7 @@ async function seed() {
     Message.deleteMany({}),
     SavedFreelancer.deleteMany({}),
     CommunityPost.deleteMany({}),
+    Review.deleteMany({}),
   ]);
   console.log("   ✓ Cleared existing data");
 
@@ -512,6 +514,33 @@ async function seed() {
     },
   ]);
   console.log("   ✓ Created contracts");
+
+  // Reviews (client reviews Alex for completed RAG contract)
+  const completedContract = contracts.find((c) => (c as any).status === "Completed")!;
+  await Review.insertMany([
+    {
+      contract: completedContract._id,
+      reviewer: clientUser._id,
+      reviewee: alexUser._id,
+      rating: 5,
+      comment: "Alex delivered exceptional work — clean code, on time, and went beyond the brief. Highly recommend!",
+      tags: ["Fast delivery", "Great communication", "Expert-level work"],
+    },
+    {
+      contract: completedContract._id,
+      reviewer: alexUser._id,
+      reviewee: clientUser._id,
+      rating: 5,
+      comment: "Jordan was a pleasure to work with — clear requirements, prompt feedback, and fair pay.",
+      tags: ["Clear brief", "Pays on time", "Responsive"],
+    },
+  ]);
+  // Update ratings on users
+  await Promise.all([
+    User.findByIdAndUpdate(alexUser._id, { rating: 5.0, reviews: 1 }),
+    User.findByIdAndUpdate(clientUser._id, { rating: 5.0, reviews: 1 }),
+  ]);
+  console.log("   ✓ Created reviews");
 
   // Transactions for Alex
   await Transaction.insertMany([

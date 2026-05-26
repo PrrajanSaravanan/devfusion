@@ -8,9 +8,21 @@ import {
   AreaChart, Area, BarChart, Bar, PieChart, Pie, Cell,
   XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend,
 } from "recharts";
-import { earningsSeries as mockSeries, proposalSeries, categoryRevenue, transactions as mockTransactions } from "@/data/mock";
 import { AnimatedCounter } from "@/components/ui/AnimatedCounter";
 import { useEarnings, useTransactions } from "@/hooks/useApi";
+
+const PROPOSAL_SERIES = [
+  { m: "Jan", sent: 12, won: 4 }, { m: "Feb", sent: 18, won: 7 },
+  { m: "Mar", sent: 15, won: 6 }, { m: "Apr", sent: 22, won: 10 },
+  { m: "May", sent: 19, won: 9 }, { m: "Jun", sent: 25, won: 13 },
+];
+
+const CATEGORY_REVENUE = [
+  { name: "Engineering", value: 42000, color: "#8B5CF6" },
+  { name: "AI/ML", value: 28000, color: "#06B6D4" },
+  { name: "Design", value: 18000, color: "#EC4899" },
+  { name: "Marketing", value: 8000, color: "#10B981" },
+];
 
 export const Route = createFileRoute("/dashboard/earnings")({
   head: () => ({ meta: [{ title: "Earnings — TalentStage" }] }),
@@ -19,8 +31,8 @@ export const Route = createFileRoute("/dashboard/earnings")({
 
 const TOOLTIP_STYLE = {
   contentStyle: {
-    background: "rgba(9,11,17,0.95)",
-    border: "1px solid rgba(255,255,255,0.1)",
+    background: "rgba(255,255,255,0.98)",
+    border: "1px solid #ede9f8",
     borderRadius: 12,
     fontSize: 12,
   },
@@ -30,11 +42,11 @@ function Earnings() {
   const { data: earningsData } = useEarnings();
   const { data: txData } = useTransactions();
 
-  const earningsSeries = earningsData?.series?.map((s) => ({ m: s.month.slice(0, 3), v: s.amount })) ?? mockSeries;
-  const transactions = txData ?? mockTransactions;
-  const totalLifetime = earningsData?.total ?? 48210;
-  const thisMonth = earningsSeries[earningsSeries.length - 1]?.v ?? 9184;
-  const inEscrow = earningsData?.pending ?? 3500;
+  const earningsSeries = earningsData?.series?.map((s) => ({ m: s.month.slice(0, 3), v: s.amount })) ?? [];
+  const transactions = txData ?? [];
+  const totalLifetime = earningsData?.total ?? 0;
+  const thisMonth = earningsSeries[earningsSeries.length - 1]?.v ?? 0;
+  const inEscrow = earningsData?.pending ?? 0;
 
   return (
     <DashboardShell variant="freelancer" title="Earnings & Finance" subtitle="Track your income, withdrawals, and platform analytics.">
@@ -44,9 +56,9 @@ function Earnings() {
           { label: "Total lifetime", value: totalLifetime, prefix: "$", delta: "+24% YoY", color: "text-primary" },
           { label: "This month", value: thisMonth, prefix: "$", delta: "+18%", color: "text-accent" },
           { label: "In escrow", value: inEscrow, prefix: "$", delta: "2 milestones", color: "text-amber-400" },
-          { label: "Avg per project", value: 7200, prefix: "$", delta: "Last 6 projects", color: "text-neon-green" },
+          { label: "Avg per project", value: 0, prefix: "$", delta: "Last 6 projects", color: "text-neon-green" },
         ].map(({ label, value, prefix, delta, color }) => (
-          <div key={label} className="rounded-2xl border border-white/10 bg-card/60 p-5 backdrop-blur-xl">
+          <div key={label} className="rounded-2xl border border-border bg-white p-5 ">
             <div className="text-xs text-muted-foreground">{label}</div>
             <div className={`mt-2 text-2xl font-bold font-display ${color}`}>
               {prefix}<AnimatedCounter to={value} />
@@ -59,7 +71,7 @@ function Earnings() {
       {/* Charts row */}
       <div className="grid gap-4 lg:grid-cols-3 mb-4">
         {/* Monthly earnings */}
-        <div className="lg:col-span-2 rounded-2xl border border-white/10 bg-card/60 p-5 backdrop-blur-xl">
+        <div className="lg:col-span-2 rounded-2xl border border-border bg-white p-5 ">
           <div className="flex items-center justify-between mb-4">
             <div>
               <h3 className="text-sm font-semibold font-display">Monthly Earnings</h3>
@@ -78,9 +90,9 @@ function Earnings() {
                     <stop offset="100%" stopColor="#8B5CF6" stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" />
-                <XAxis dataKey="m" stroke="rgba(248,250,252,0.3)" fontSize={11} tickLine={false} axisLine={false} />
-                <YAxis stroke="rgba(248,250,252,0.3)" fontSize={11} tickLine={false} axisLine={false} tickFormatter={(v) => `$${v / 1000}k`} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#f3f0fb" />
+                <XAxis dataKey="m" stroke="#9ca3af" fontSize={11} tickLine={false} axisLine={false} />
+                <YAxis stroke="#9ca3af" fontSize={11} tickLine={false} axisLine={false} tickFormatter={(v) => `$${v / 1000}k`} />
                 <Tooltip {...TOOLTIP_STYLE} formatter={(v: number) => [`$${v.toLocaleString()}`, "Earnings"]} />
                 <Area type="monotone" dataKey="v" stroke="#A78BFA" strokeWidth={2.5} fill="url(#eg1)" />
               </AreaChart>
@@ -89,13 +101,13 @@ function Earnings() {
         </div>
 
         {/* Revenue by category (pie) */}
-        <div className="rounded-2xl border border-white/10 bg-card/60 p-5 backdrop-blur-xl">
+        <div className="rounded-2xl border border-border bg-white p-5 ">
           <h3 className="text-sm font-semibold font-display mb-4">Revenue by Category</h3>
           <div className="h-44">
             <ResponsiveContainer>
               <PieChart>
                 <Pie
-                  data={categoryRevenue}
+                  data={CATEGORY_REVENUE}
                   cx="50%"
                   cy="50%"
                   innerRadius={42}
@@ -103,7 +115,7 @@ function Earnings() {
                   paddingAngle={3}
                   dataKey="value"
                 >
-                  {categoryRevenue.map((entry, i) => (
+                  {CATEGORY_REVENUE.map((entry, i) => (
                     <Cell key={i} fill={entry.color} />
                   ))}
                 </Pie>
@@ -112,7 +124,7 @@ function Earnings() {
             </ResponsiveContainer>
           </div>
           <div className="space-y-1.5">
-            {categoryRevenue.map((c) => (
+            {CATEGORY_REVENUE.map((c) => (
               <div key={c.name} className="flex items-center justify-between text-xs">
                 <div className="flex items-center gap-2">
                   <span className="h-2 w-2 rounded-full" style={{ background: c.color }} />
@@ -126,14 +138,14 @@ function Earnings() {
       </div>
 
       {/* Proposal analytics bar chart */}
-      <div className="mb-4 rounded-2xl border border-white/10 bg-card/60 p-5 backdrop-blur-xl">
+      <div className="mb-4 rounded-2xl border border-border bg-white p-5 ">
         <h3 className="text-sm font-semibold font-display mb-4">Proposal Analytics (Sent vs. Won)</h3>
         <div className="h-48">
           <ResponsiveContainer>
-            <BarChart data={proposalSeries} barGap={4}>
-              <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" />
-              <XAxis dataKey="m" stroke="rgba(248,250,252,0.3)" fontSize={11} tickLine={false} axisLine={false} />
-              <YAxis stroke="rgba(248,250,252,0.3)" fontSize={11} tickLine={false} axisLine={false} />
+            <BarChart data={PROPOSAL_SERIES} barGap={4}>
+              <CartesianGrid strokeDasharray="3 3" stroke="#f3f0fb" />
+              <XAxis dataKey="m" stroke="#9ca3af" fontSize={11} tickLine={false} axisLine={false} />
+              <YAxis stroke="#9ca3af" fontSize={11} tickLine={false} axisLine={false} />
               <Tooltip {...TOOLTIP_STYLE} />
               <Legend formatter={(v) => <span style={{ fontSize: 11, color: "#94A3B8" }}>{v}</span>} />
               <Bar dataKey="sent" name="Proposals Sent" fill="#8B5CF6" radius={[4, 4, 0, 0]} opacity={0.7} />
@@ -144,7 +156,7 @@ function Earnings() {
       </div>
 
       {/* Transactions */}
-      <div className="rounded-2xl border border-white/10 bg-card/60 p-5 backdrop-blur-xl">
+      <div className="rounded-2xl border border-border bg-white p-5 ">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-sm font-semibold font-display">Transaction History</h3>
           <button className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition">
@@ -158,7 +170,7 @@ function Earnings() {
               initial={{ opacity: 0, x: -12 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: i * 0.04 }}
-              className="flex items-center justify-between rounded-xl border border-white/8 bg-white/4 px-4 py-3"
+              className="flex items-center justify-between rounded-xl border border-border bg-gray-50 px-4 py-3"
             >
               <div className="flex items-center gap-3">
                 <div className={`h-8 w-8 rounded-xl flex items-center justify-center ${tx.type === "Payment" ? "bg-neon-green/10 border border-neon-green/20" : "bg-amber-400/10 border border-amber-400/20"}`}>

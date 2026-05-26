@@ -27,8 +27,8 @@ function RolePage() {
           const active = sel === id;
           return (
             <button key={id} onClick={() => setSel(id)}
-              className={`flex items-center gap-4 rounded-xl border p-4 text-left transition ${active ? "border-primary/60 bg-primary/10 shadow-glow" : "border-white/10 bg-white/5 hover:bg-white/10"}`}>
-              <div className={`grid h-10 w-10 place-items-center rounded-lg ${active ? "bg-gradient-primary text-white" : "bg-white/10 text-foreground"}`}>
+              className={`flex items-center gap-4 rounded-xl border p-4 text-left transition ${active ? "border-primary/60 bg-primary/10 shadow-glow" : "border-border bg-gray-50 hover:bg-purple-50"}`}>
+              <div className={`grid h-10 w-10 place-items-center rounded-lg ${active ? "bg-gradient-primary text-white" : "bg-purple-50 text-foreground"}`}>
                 <Icon className="h-5 w-5" />
               </div>
               <div className="flex-1">

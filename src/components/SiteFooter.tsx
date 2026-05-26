@@ -65,7 +65,7 @@ export function SiteFooter() {
               <div className="flex gap-2">
                 <Input
                   placeholder="your@email.com"
-                  className="h-9 border-white/10 bg-white/5 text-sm flex-1"
+                  className="h-9 border-border bg-gray-50 text-sm flex-1"
                 />
                 <Button size="sm" className="bg-gradient-primary text-white shrink-0">
                   Subscribe
@@ -80,7 +80,7 @@ export function SiteFooter() {
                   key={label}
                   href={href}
                   aria-label={label}
-                  className="group grid h-8 w-8 place-items-center rounded-lg border border-white/10 bg-white/5 text-muted-foreground transition hover:border-primary/30 hover:bg-primary/10 hover:text-primary"
+                  className="group grid h-8 w-8 place-items-center rounded-lg border border-border bg-gray-50 text-muted-foreground transition hover:border-primary/30 hover:bg-primary/10 hover:text-primary"
                 >
                   <Icon className="h-3.5 w-3.5" />
                 </a>

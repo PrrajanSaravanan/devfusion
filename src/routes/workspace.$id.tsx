@@ -41,11 +41,11 @@ function Workspace() {
 
   return (
     <DashboardShell variant="freelancer" title="" subtitle="">
-      <div className="flex gap-0 rounded-2xl border border-white/10 overflow-hidden" style={{ height: "calc(100vh - 10rem)" }}>
+      <div className="flex gap-0 rounded-2xl border border-border overflow-hidden" style={{ height: "calc(100vh - 10rem)" }}>
         {/* Chat */}
         <div className="flex flex-1 flex-col min-w-0">
           {/* Header */}
-          <div className="border-b border-white/8 px-5 py-3 flex items-center justify-between gap-3 bg-card/40">
+          <div className="border-b border-border px-5 py-3 flex items-center justify-between gap-3 bg-white">
             <div className="flex items-center gap-3">
               <div className="h-9 w-9 rounded-xl bg-gradient-primary flex items-center justify-center text-xs font-bold text-white">LL</div>
               <div>
@@ -73,7 +73,7 @@ function Workspace() {
                 <div className={`max-w-[72%] rounded-2xl px-4 py-2.5 text-sm ${
                   msg.from === "me"
                     ? "bg-gradient-primary text-white rounded-br-sm"
-                    : "bg-card/80 border border-white/10 rounded-bl-sm"
+                    : "bg-card/80 border border-border rounded-bl-sm"
                 }`}>
                   {msg.text}
                   <div className={`flex items-center justify-end gap-1 text-[9px] mt-1 ${msg.from === "me" ? "text-white/50" : "text-muted-foreground"}`}>
@@ -88,7 +88,7 @@ function Workspace() {
 
             {/* Typing indicator */}
             <div className="flex justify-start">
-              <div className="bg-card/80 border border-white/10 rounded-2xl rounded-bl-sm px-4 py-3 flex items-center gap-1">
+              <div className="bg-card/80 border border-border rounded-2xl rounded-bl-sm px-4 py-3 flex items-center gap-1">
                 {[0, 1, 2].map((i) => (
                   <motion.span
                     key={i}
@@ -102,8 +102,8 @@ function Workspace() {
           </div>
 
           {/* Input */}
-          <div className="border-t border-white/8 p-4">
-            <div className="flex items-center gap-3 rounded-2xl border border-white/12 bg-white/5 px-4 py-2.5">
+          <div className="border-t border-border p-4">
+            <div className="flex items-center gap-3 rounded-2xl border border-border bg-gray-50 px-4 py-2.5">
               <button className="text-muted-foreground hover:text-foreground transition">
                 <Paperclip className="h-4 w-4" />
               </button>
@@ -124,9 +124,9 @@ function Workspace() {
         </div>
 
         {/* Right panel */}
-        <div className="hidden xl:flex w-80 shrink-0 flex-col border-l border-white/8 bg-card/30">
+        <div className="hidden xl:flex w-80 shrink-0 flex-col border-l border-border bg-card/30">
           {/* Panel tabs */}
-          <div className="border-b border-white/8 p-3 flex gap-2">
+          <div className="border-b border-border p-3 flex gap-2">
             {["milestones", "activity"].map((p) => (
               <button
                 key={p}
@@ -151,7 +151,7 @@ function Workspace() {
                   <div key={m.id} className={`rounded-xl border p-3 ${
                     m.status === "done" ? "border-neon-green/20 bg-neon-green/6" :
                     m.status === "active" ? "border-primary/30 bg-primary/10" :
-                    "border-white/8 bg-white/3"
+                    "border-border bg-white/3"
                   }`}>
                     <div className="flex items-center gap-2 mb-1">
                       <div className={`h-4 w-4 rounded-full flex items-center justify-center shrink-0 ${
@@ -184,10 +184,10 @@ function Workspace() {
               <div>
                 <div className="text-xs font-semibold mb-3">Recent Activity</div>
                 <div className="relative pl-5">
-                  <div className="absolute left-1.5 top-0 bottom-0 w-px bg-white/10" />
+                  <div className="absolute left-1.5 top-0 bottom-0 w-px bg-purple-50" />
                   {ACTIVITY.map(({ type, text, time, icon: Icon }, i) => (
                     <div key={i} className="relative mb-4">
-                      <div className="absolute -left-5 top-0 h-5 w-5 rounded-full bg-card border border-white/15 flex items-center justify-center">
+                      <div className="absolute -left-5 top-0 h-5 w-5 rounded-full bg-card border border-border flex items-center justify-center">
                         <Icon className="h-2.5 w-2.5 text-accent" />
                       </div>
                       <div className="text-xs font-medium leading-snug">{text}</div>
@@ -200,7 +200,7 @@ function Workspace() {
           </div>
 
           {/* Actions */}
-          <div className="border-t border-white/8 p-3 space-y-2">
+          <div className="border-t border-border p-3 space-y-2">
             <button className="w-full rounded-xl border border-amber-400/30 bg-amber-400/8 py-2 text-xs font-semibold text-amber-400 hover:bg-amber-400/15 transition">
               Request Revision
             </button>

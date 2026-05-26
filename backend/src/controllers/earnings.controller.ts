@@ -36,7 +36,7 @@ export async function getEarnings(req: Request, res: Response, next: NextFunctio
         total,
         pending: pending[0]?.sum ?? 0,
         activeContracts: contracts,
-        series: MONTH_LABELS.map((m) => ({ m, v: series[m] })),
+        series: MONTH_LABELS.map((m) => ({ month: m, amount: series[m] })),
       },
     });
   } catch (err) {

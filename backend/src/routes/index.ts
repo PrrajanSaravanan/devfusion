@@ -12,6 +12,7 @@ import paymentRoutes from "./payments.js";
 import savedRoutes from "./saved.js";
 import communityRoutes from "./community.js";
 import aiRoutes from "./ai.js";
+import reviewRoutes from "./reviews.js";
 
 const router = Router();
 
@@ -28,5 +29,6 @@ router.use("/payments", paymentRoutes);
 router.use("/saved", savedRoutes);
 router.use("/community", communityRoutes);
 router.use("/ai", aiRoutes);
+router.use("/reviews", reviewRoutes);
 
 export default router;

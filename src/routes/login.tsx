@@ -74,7 +74,7 @@ function Login() {
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.3 }}
-                className="flex items-center gap-3 rounded-xl border border-white/10 bg-card/60 px-4 py-3 text-sm text-left backdrop-blur"
+                className="flex items-center gap-3 rounded-xl border border-border bg-white px-4 py-3 text-sm text-left backdrop-blur"
               >
                 <span className="text-lg">{icon}</span>
                 {text}
@@ -111,7 +111,7 @@ function Login() {
 
           {/* Social auth */}
           <div className="mt-6 grid grid-cols-2 gap-3">
-            <button className="flex items-center justify-center gap-2 rounded-xl border border-white/12 bg-white/5 py-2.5 text-sm font-medium transition hover:bg-white/10">
+            <button className="flex items-center justify-center gap-2 rounded-xl border border-border bg-gray-50 py-2.5 text-sm font-medium transition hover:bg-purple-50">
               <svg className="h-4 w-4" viewBox="0 0 24 24">
                 <path fill="currentColor" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
                 <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
@@ -120,16 +120,16 @@ function Login() {
               </svg>
               Google
             </button>
-            <button className="flex items-center justify-center gap-2 rounded-xl border border-white/12 bg-white/5 py-2.5 text-sm font-medium transition hover:bg-white/10">
+            <button className="flex items-center justify-center gap-2 rounded-xl border border-border bg-gray-50 py-2.5 text-sm font-medium transition hover:bg-purple-50">
               <Github className="h-4 w-4" />
               GitHub
             </button>
           </div>
 
           <div className="my-5 flex items-center gap-3">
-            <div className="flex-1 h-px bg-white/10" />
+            <div className="flex-1 h-px bg-purple-50" />
             <span className="text-xs text-muted-foreground">or continue with email</span>
-            <div className="flex-1 h-px bg-white/10" />
+            <div className="flex-1 h-px bg-purple-50" />
           </div>
 
           {apiError && (
@@ -148,7 +148,7 @@ function Login() {
                   {...register("email")}
                   type="email"
                   placeholder="you@company.com"
-                  className="w-full rounded-xl border border-white/12 bg-white/5 pl-10 pr-4 py-2.5 text-sm outline-none transition focus:border-primary/40 focus:ring-1 focus:ring-primary/20 placeholder:text-muted-foreground"
+                  className="w-full rounded-xl border border-border bg-gray-50 pl-10 pr-4 py-2.5 text-sm outline-none transition focus:border-primary/40 focus:ring-1 focus:ring-primary/20 placeholder:text-muted-foreground"
                 />
               </div>
               {errors.email && <p className="mt-1 text-xs text-destructive">{errors.email.message}</p>}
@@ -166,7 +166,7 @@ function Login() {
                   {...register("password")}
                   type={showPass ? "text" : "password"}
                   placeholder="••••••••"
-                  className="w-full rounded-xl border border-white/12 bg-white/5 pl-10 pr-10 py-2.5 text-sm outline-none transition focus:border-primary/40 focus:ring-1 focus:ring-primary/20 placeholder:text-muted-foreground"
+                  className="w-full rounded-xl border border-border bg-gray-50 pl-10 pr-10 py-2.5 text-sm outline-none transition focus:border-primary/40 focus:ring-1 focus:ring-primary/20 placeholder:text-muted-foreground"
                 />
                 <button
                   type="button"

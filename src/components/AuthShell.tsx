@@ -36,16 +36,16 @@ export function AuthShell({ title, subtitle, footer, children }: {
             {subtitle && <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>}
 
             <div className="mt-6 grid gap-2">
-              <Button variant="outline" className="h-11 border-white/15 bg-white/5 hover:bg-white/10">
+              <Button variant="outline" className="h-11 border-border bg-gray-50 hover:bg-purple-50">
                 <GoogleIcon className="mr-2 h-4 w-4" /> Continue with Google
               </Button>
-              <Button variant="outline" className="h-11 border-white/15 bg-white/5 hover:bg-white/10">
+              <Button variant="outline" className="h-11 border-border bg-gray-50 hover:bg-purple-50">
                 <Github className="mr-2 h-4 w-4" /> Continue with GitHub
               </Button>
             </div>
 
             <div className="my-6 flex items-center gap-3 text-xs text-muted-foreground">
-              <div className="h-px flex-1 bg-white/10" /> OR <div className="h-px flex-1 bg-white/10" />
+              <div className="h-px flex-1 bg-purple-50" /> OR <div className="h-px flex-1 bg-purple-50" />
             </div>
 
             {children}

@@ -5,9 +5,10 @@ import { SiteNav } from "@/components/SiteNav";
 import { SiteFooter } from "@/components/SiteFooter";
 import { FreelancerCard } from "@/components/FreelancerCard";
 import { ProjectCard } from "@/components/ProjectCard";
-import { freelancers as mockFreelancers, projects as mockProjects } from "@/data/mock";
+import { ApplyModal } from "@/components/ApplyModal";
 import { useFreelancers, useProjects } from "@/hooks/useApi";
-import { Search, SlidersHorizontal, Sparkles, Star, TrendingUp, X } from "lucide-react";
+import { useAuth } from "@/store/auth";
+import { Search, SlidersHorizontal, Sparkles, X } from "lucide-react";
 
 export const Route = createFileRoute("/marketplace")({
   head: () => ({ meta: [
@@ -26,32 +27,24 @@ function Marketplace() {
   const [category, setCategory] = useState("All");
   const [sort, setSort] = useState("Best Match");
   const [activeFilters, setActiveFilters] = useState<string[]>([]);
+  const [applyProject, setApplyProject] = useState<{ id: string; title: string } | null>(null);
+
+  const { user } = useAuth();
 
   const toggleFilter = (f: string) =>
     setActiveFilters((prev) => prev.includes(f) ? prev.filter((x) => x !== f) : [...prev, f]);
 
-  const { data: apiFrelancers } = useFreelancers({ category, search: query || undefined });
-  const { data: apiProjects } = useProjects({ category, search: query || undefined });
+  const { data: apiFrelancers, isLoading: loadingFreelancers } = useFreelancers({ category, search: query || undefined });
+  const { data: apiProjects, isLoading: loadingProjects } = useProjects({ category, search: query || undefined });
 
-  // Fall back to mock data when backend is unreachable
-  const rawFreelancers = apiFrelancers ?? mockFreelancers;
-  const rawProjects = apiProjects ?? mockProjects;
+  const rawFreelancers = apiFrelancers ?? [];
+  const rawProjects = apiProjects ?? [];
 
-  const filteredFreelancers = apiFrelancers
-    ? rawFreelancers // server already filtered
-    : (rawFreelancers as typeof mockFreelancers).filter((f) => {
-        const matchesQuery = !query || f.name.toLowerCase().includes(query.toLowerCase()) || f.title.toLowerCase().includes(query.toLowerCase()) || (f.skills ?? []).some((s) => s.toLowerCase().includes(query.toLowerCase()));
-        const matchesCat = category === "All" || (f as any).category === category;
-        return matchesQuery && matchesCat;
-      });
+  const filteredFreelancers = rawFreelancers.filter(
+    (f) => (f as any)._id !== user?.id
+  );
 
-  const filteredProjects = apiProjects
-    ? rawProjects
-    : (rawProjects as typeof mockProjects).filter((p) => {
-        const matchesQuery = !query || p.title.toLowerCase().includes(query.toLowerCase());
-        const matchesCat = category === "All" || p.category === category;
-        return matchesQuery && matchesCat;
-      });
+  const filteredProjects = rawProjects;
 
   return (
     <div className="min-h-screen bg-background">
@@ -73,10 +66,10 @@ function Marketplace() {
               </div>
               <h1 className="text-3xl font-bold tracking-tight sm:text-4xl font-display">Marketplace</h1>
               <p className="mt-1 text-sm text-muted-foreground">
-                {filteredFreelancers.length} freelancers · {filteredProjects.length} projects · {apiFrelancers ? "Live" : "Demo"} data
+                {filteredFreelancers.length} freelancers · {filteredProjects.length} projects · {apiFrelancers ? "Live" : "Loading"} data
               </p>
             </div>
-            <div className="inline-flex rounded-2xl border border-white/10 bg-card/60 p-1.5 backdrop-blur-xl">
+            <div className="inline-flex rounded-2xl border border-border bg-white p-1.5 ">
               {(["freelancers", "projects"] as const).map((t) => (
                 <button
                   key={t}
@@ -98,7 +91,7 @@ function Marketplace() {
                 key={c}
                 onClick={() => setCategory(c)}
                 className={`rounded-xl px-3 py-1.5 text-xs font-medium transition ${
-                  category === c ? "bg-primary/15 border border-primary/35 text-primary" : "border border-white/10 bg-white/5 text-muted-foreground hover:border-white/20"
+                  category === c ? "bg-primary/15 border border-primary/35 text-primary" : "border border-border bg-gray-50 text-muted-foreground hover:border-purple-200"
                 }`}
               >
                 {c}
@@ -109,7 +102,7 @@ function Marketplace() {
 
         <div className="grid gap-6 lg:grid-cols-[256px_1fr]">
           {/* Filters sidebar */}
-          <aside className="h-fit rounded-2xl border border-white/10 bg-card/60 p-5 backdrop-blur-xl sticky top-24">
+          <aside className="h-fit rounded-2xl border border-border bg-white p-5  sticky top-24">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2 text-sm font-semibold">
                 <SlidersHorizontal className="h-4 w-4 text-accent" />
@@ -131,7 +124,7 @@ function Marketplace() {
                     key={s}
                     onClick={() => setSort(s)}
                     className={`w-full rounded-lg px-3 py-1.5 text-left text-xs transition ${
-                      sort === s ? "bg-primary/10 border border-primary/25 text-primary font-medium" : "text-muted-foreground hover:bg-white/5"
+                      sort === s ? "bg-primary/10 border border-primary/25 text-primary font-medium" : "text-muted-foreground hover:bg-gray-50"
                     }`}
                   >
                     {s}
@@ -164,7 +157,7 @@ function Marketplace() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={`Search ${tab}…`}
-                className="h-12 w-full rounded-2xl border border-white/12 bg-card/60 pl-11 pr-4 text-sm outline-none backdrop-blur-xl transition focus:border-primary/40 focus:ring-1 focus:ring-primary/20 placeholder:text-muted-foreground"
+                className="h-12 w-full rounded-2xl border border-border bg-white pl-11 pr-4 text-sm outline-none  transition focus:border-primary/40 focus:ring-1 focus:ring-primary/20 placeholder:text-muted-foreground"
               />
             </div>
 
@@ -192,14 +185,14 @@ function Marketplace() {
             </AnimatePresence>
 
             {/* AI Spotlight section */}
-            {tab === "freelancers" && (
-              <div className="mb-5 rounded-2xl border border-primary/25 bg-gradient-to-r from-primary/10 to-accent/8 p-4 backdrop-blur-xl">
+            {tab === "freelancers" && filteredFreelancers.length > 0 && (
+              <div className="mb-5 rounded-2xl border border-primary/25 bg-gradient-to-r from-primary/10 to-accent/8 p-4 ">
                 <div className="flex items-center gap-2 text-xs font-semibold text-accent mb-3">
                   <Sparkles className="h-3.5 w-3.5" />
                   AI Best Match for you today
                 </div>
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  {rawFreelancers.slice(0, 3).map((f, i) => (
+                  {filteredFreelancers.slice(0, 3).map((f, i) => (
                     <FreelancerCard key={(f as any)._id ?? (f as any).id} f={f as any} index={i} />
                   ))}
                 </div>
@@ -216,15 +209,20 @@ function Marketplace() {
                   exit={{ opacity: 0 }}
                   className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
                 >
-                  {filteredFreelancers.map((f, i) => (
-                    <FreelancerCard key={(f as any)._id ?? (f as any).id} f={f as any} index={i} />
-                  ))}
-                  {filteredFreelancers.length === 0 && (
-                    <div className="col-span-3 rounded-2xl border border-white/10 bg-card/60 p-12 text-center backdrop-blur-xl">
+                  {loadingFreelancers ? (
+                    <div className="col-span-3 flex items-center justify-center py-16">
+                      <div className="h-8 w-8 rounded-full border-4 border-primary/30 border-t-primary animate-spin" />
+                    </div>
+                  ) : filteredFreelancers.length === 0 ? (
+                    <div className="col-span-3 rounded-2xl border border-border bg-white p-12 text-center">
                       <Search className="h-10 w-10 text-muted-foreground mx-auto mb-3 opacity-30" />
                       <div className="text-sm font-medium">No freelancers found</div>
-                      <p className="text-xs text-muted-foreground mt-1">Try adjusting your search or filters</p>
+                      <p className="text-xs text-muted-foreground mt-1">Adjust your filters</p>
                     </div>
+                  ) : (
+                    filteredFreelancers.map((f, i) => (
+                      <FreelancerCard key={(f as any)._id ?? (f as any).id} f={f as any} index={i} />
+                    ))
                   )}
                 </motion.div>
               ) : (
@@ -235,16 +233,41 @@ function Marketplace() {
                   exit={{ opacity: 0 }}
                   className="grid gap-4 md:grid-cols-2"
                 >
-                  {filteredProjects.map((p, i) => (
-                    <ProjectCard key={(p as any)._id ?? (p as any).id} p={p as any} index={i} />
-                  ))}
+                  {loadingProjects ? (
+                    <div className="col-span-2 flex items-center justify-center py-16">
+                      <div className="h-8 w-8 rounded-full border-4 border-primary/30 border-t-primary animate-spin" />
+                    </div>
+                  ) : filteredProjects.length === 0 ? (
+                    <div className="col-span-2 rounded-2xl border border-border bg-white p-12 text-center">
+                      <Search className="h-10 w-10 text-muted-foreground mx-auto mb-3 opacity-30" />
+                      <div className="text-sm font-medium">No projects found</div>
+                      <p className="text-xs text-muted-foreground mt-1">Adjust your filters</p>
+                    </div>
+                  ) : (
+                    filteredProjects.map((p, i) => (
+                      <ProjectCard
+                        key={(p as any)._id ?? (p as any).id}
+                        p={p as any}
+                        index={i}
+                        onApply={(id) => setApplyProject({ id, title: (p as any).title })}
+                      />
+                    ))
+                  )}
                 </motion.div>
               )}
             </AnimatePresence>
 
+            {/* Apply modal */}
+            <ApplyModal
+              projectId={applyProject?.id ?? ""}
+              projectTitle={applyProject?.title ?? ""}
+              isOpen={!!applyProject}
+              onClose={() => setApplyProject(null)}
+            />
+
             {/* Load more */}
             <div className="mt-8 flex justify-center">
-              <button className="rounded-2xl border border-white/12 bg-white/5 px-8 py-3 text-sm font-medium text-muted-foreground transition hover:border-primary/30 hover:bg-primary/10 hover:text-primary">
+              <button className="rounded-2xl border border-border bg-gray-50 px-8 py-3 text-sm font-medium text-muted-foreground transition hover:border-primary/30 hover:bg-primary/10 hover:text-primary">
                 Load more
               </button>
             </div>
@@ -264,10 +287,10 @@ function FilterGroup({
       <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-semibold mb-2">{title}</div>
       <div className="space-y-1">
         {options.map((o) => (
-          <label key={o} className="flex cursor-pointer items-center gap-2 rounded-lg px-1 py-1.5 text-xs text-foreground/85 hover:bg-white/5 transition">
+          <label key={o} className="flex cursor-pointer items-center gap-2 rounded-lg px-1 py-1.5 text-xs text-foreground/85 hover:bg-gray-50 transition">
             <div
               onClick={() => onToggle(o)}
-              className={`h-4 w-4 rounded flex items-center justify-center border transition ${active.includes(o) ? "bg-primary border-primary" : "border-white/20 bg-transparent"}`}
+              className={`h-4 w-4 rounded flex items-center justify-center border transition ${active.includes(o) ? "bg-primary border-primary" : "border-purple-200 bg-transparent"}`}
             >
               {active.includes(o) && <span className="text-white text-[9px] font-bold">✓</span>}
             </div>

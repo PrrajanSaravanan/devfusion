@@ -2,6 +2,7 @@ import { motion } from "framer-motion";
 import { Star, MapPin, ShieldCheck, Zap } from "lucide-react";
 import { ProgressRing } from "@/components/ui/ProgressRing";
 import { Button } from "@/components/ui/button";
+import { Link } from "@tanstack/react-router";
 
 // Accepts both mock shape (id, skills, verified) and API shape (_id, topSkills, isVerified)
 type FreelancerLike = {
@@ -38,13 +39,13 @@ export function FreelancerCard({ f, index = 0 }: Props) {
       viewport={{ once: true }}
       transition={{ delay: index * 0.07, duration: 0.4 }}
       whileHover={{ y: -4, transition: { duration: 0.25, ease: "easeOut" } }}
-      className="group relative overflow-hidden rounded-2xl border border-white/10 bg-card/60 backdrop-blur-xl shadow-card transition-all duration-300 hover:border-primary/30 hover:shadow-glow"
+      className="group relative overflow-hidden rounded-2xl border border-border bg-white  shadow-card transition-all duration-300 hover:border-primary/30 hover:shadow-glow"
     >
       {/* Glow orb */}
       <div className="pointer-events-none absolute -right-12 -top-12 h-32 w-32 rounded-full bg-primary/20 blur-3xl opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
 
       {/* Header banner */}
-      <div className="relative h-20 bg-gradient-to-br from-primary/25 via-primary/10 to-purple-900/20">
+      <div className="relative h-20 bg-gradient-to-br from-purple-100 via-purple-50 to-violet-50">
         <div className="absolute inset-0 bg-grid opacity-20" />
 
         {/* Availability badge */}
@@ -55,7 +56,7 @@ export function FreelancerCard({ f, index = 0 }: Props) {
               Available
             </div>
           ) : (
-            <div className="rounded-full bg-white/8 border border-white/10 px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
+            <div className="rounded-full bg-gray-50 border border-border px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
               Unavailable
             </div>
           )}
@@ -130,20 +131,24 @@ export function FreelancerCard({ f, index = 0 }: Props) {
 
         {/* Actions */}
         <div className="mt-4 flex gap-2">
-          <Button
-            size="sm"
-            className="flex-1 bg-gradient-primary text-white text-xs shadow-glow hover:opacity-90 transition"
-          >
-            <Zap className="mr-1 h-3 w-3" />
-            Hire Now
-          </Button>
-          <Button
-            size="sm"
-            variant="outline"
-            className="border-white/10 bg-white/5 text-xs hover:bg-white/10"
-          >
-            View Profile
-          </Button>
+          <Link to="/profile/$id" params={{ id: f._id ?? f.id ?? "" }} className="flex-1">
+            <Button
+              size="sm"
+              className="w-full bg-gradient-primary text-white text-xs shadow-glow hover:opacity-90 transition"
+            >
+              <Zap className="mr-1 h-3 w-3" />
+              Hire Now
+            </Button>
+          </Link>
+          <Link to="/profile/$id" params={{ id: f._id ?? f.id ?? "" }}>
+            <Button
+              size="sm"
+              variant="outline"
+              className="border-border bg-gray-50 text-xs hover:bg-purple-50"
+            >
+              View Profile
+            </Button>
+          </Link>
         </div>
       </div>
     </motion.div>

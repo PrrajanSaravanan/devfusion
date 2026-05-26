@@ -1,21 +1,26 @@
 const BASE = import.meta.env.VITE_API_URL ?? "http://localhost:4000/api";
 
 // ── Token storage (in-memory + localStorage for persistence) ─────────────────
-let _accessToken: string | null = localStorage.getItem("accessToken");
-let _refreshToken: string | null = localStorage.getItem("refreshToken");
+const isBrowser = typeof localStorage !== "undefined";
+let _accessToken: string | null = isBrowser ? localStorage.getItem("accessToken") : null;
+let _refreshToken: string | null = isBrowser ? localStorage.getItem("refreshToken") : null;
 
 export function setTokens(access: string, refresh: string) {
   _accessToken = access;
   _refreshToken = refresh;
-  localStorage.setItem("accessToken", access);
-  localStorage.setItem("refreshToken", refresh);
+  if (isBrowser) {
+    localStorage.setItem("accessToken", access);
+    localStorage.setItem("refreshToken", refresh);
+  }
 }
 
 export function clearTokens() {
   _accessToken = null;
   _refreshToken = null;
-  localStorage.removeItem("accessToken");
-  localStorage.removeItem("refreshToken");
+  if (isBrowser) {
+    localStorage.removeItem("accessToken");
+    localStorage.removeItem("refreshToken");
+  }
 }
 
 export function getAccessToken() {
@@ -37,9 +42,10 @@ async function rotateTokens(): Promise<string> {
     window.location.href = "/login";
     throw new Error("Session expired");
   }
-  const data = await res.json();
-  setTokens(data.accessToken, data.refreshToken);
-  return data.accessToken;
+  const body = await res.json();
+  const payload = body?.data ?? body;
+  setTokens(payload.accessToken, payload.refreshToken);
+  return payload.accessToken;
 }
 
 // ── Core fetch wrapper ────────────────────────────────────────────────────────
@@ -83,7 +89,12 @@ async function request<T = unknown>(
 
   // 204 No Content
   if (res.status === 204) return undefined as T;
-  return res.json() as Promise<T>;
+  const json = await res.json();
+  // Unwrap the standard { success, data } envelope the backend always sends
+  if (json && typeof json === "object" && "data" in json) {
+    return json.data as T;
+  }
+  return json as T;
 }
 
 export class ApiError extends Error {

@@ -25,7 +25,7 @@ function ClientPayments() {
     <DashboardShell variant="client" title="Payments" subtitle="Escrow milestones and platform fees.">
       <div className="grid gap-4">
         {milestones.map((x, i) => (
-          <div key={i} className="rounded-2xl border border-white/10 bg-card/60 p-5 backdrop-blur-xl">
+          <div key={i} className="rounded-2xl border border-border bg-white p-5 ">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <div className="text-xs text-muted-foreground">{x.p}</div>

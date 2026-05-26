@@ -2,9 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { motion, AnimatePresence } from "framer-motion";
 import { useState, useEffect, useRef } from "react";
 import { DashboardShell } from "@/components/DashboardShell";
-import { freelancers as mockFreelancers } from "@/data/mock";
-import type { Freelancer } from "@/data/mock";
-import { useAIMatch, useCreateProject } from "@/hooks/useApi";
+import { useAIMatch, useCreateProject, useFreelancers } from "@/hooks/useApi";
 import { ProgressRing } from "@/components/ui/ProgressRing";
 import {
   Sparkles, BrainCircuit, Check, Star, BadgeCheck,
@@ -28,7 +26,24 @@ type ScopingResult = {
   complexity: "Low" | "Medium" | "High";
 };
 
-type MatchedFreelancer = Freelancer & {
+type FreelancerBase = {
+  id: string;
+  name: string;
+  title: string;
+  avatar: string;
+  rating: number;
+  reviews: number;
+  hourlyRate: number;
+  skills: string[];
+  match: number;
+  verified: boolean;
+  available: boolean;
+  location: string;
+  bio: string;
+  completedProjects: number;
+};
+
+type MatchedFreelancer = FreelancerBase & {
   matchScore: number;
   skillsScore: number;
   qualityScore: number;
@@ -101,7 +116,7 @@ function generateScopingResult(title: string, description: string, skills: strin
 
 // ── AI Freelancer Matching ────────────────────────────────────────────────────
 
-function computeMatches(freels: Freelancer[], skills: string): MatchedFreelancer[] {
+function computeMatches(freels: FreelancerBase[], skills: string): MatchedFreelancer[] {
   const reqSkills = skills
     .split(/[,\s]+/)
     .map((s) => s.toLowerCase().trim())
@@ -163,6 +178,7 @@ function PostProject() {
 
   const aiMatch = useAIMatch();
   const createProject = useCreateProject();
+  const { data: apiFreelancers } = useFreelancers();
 
   // Auto-run scoping when description is long enough
   useEffect(() => {
@@ -198,14 +214,41 @@ function PostProject() {
         category: "Engineering",
       } as any).catch(() => null);
 
+      const localFreelancers: FreelancerBase[] = (apiFreelancers ?? []).map((f) => ({
+        id: f._id,
+        name: f.name,
+        title: f.title,
+        avatar: f.avatar,
+        rating: f.rating,
+        reviews: f.reviews,
+        hourlyRate: f.hourlyRate,
+        skills: f.topSkills,
+        match: f.match,
+        verified: f.isVerified,
+        available: f.available,
+        location: f.location,
+        bio: f.bio,
+        completedProjects: f.completedProjects,
+      }));
+
       // Try real AI match; fall back to local computation
       const apiResult = await aiMatch.mutateAsync({ skills, description }).catch(() => null);
       if (apiResult?.matches?.length) {
         setMatches(apiResult.matches.map((f: any) => ({
-          ...f,
           id: f._id,
+          name: f.name,
+          title: f.title,
+          avatar: f.avatar,
+          rating: f.rating,
+          reviews: f.reviews,
+          hourlyRate: f.hourlyRate,
           skills: f.topSkills ?? [],
+          match: f.match ?? 85,
           verified: f.isVerified ?? false,
+          available: f.available ?? true,
+          location: f.location ?? "",
+          bio: f.bio ?? "",
+          completedProjects: f.completedProjects ?? 0,
           matchScore: f.match ?? 85,
           skillsScore: f.match ?? 85,
           qualityScore: f.rating ? Math.round(f.rating * 18) : 80,
@@ -213,10 +256,16 @@ function PostProject() {
           reasons: ["Strong skill match", "High rating", "Available now"],
         })));
       } else {
-        setMatches(computeMatches(mockFreelancers, skills));
+        setMatches(computeMatches(localFreelancers, skills));
       }
     } catch {
-      setMatches(computeMatches(mockFreelancers, skills));
+      setMatches(computeMatches((apiFreelancers ?? []).map((f) => ({
+        id: f._id, name: f.name, title: f.title, avatar: f.avatar,
+        rating: f.rating, reviews: f.reviews, hourlyRate: f.hourlyRate,
+        skills: f.topSkills, match: f.match, verified: f.isVerified,
+        available: f.available, location: f.location, bio: f.bio,
+        completedProjects: f.completedProjects,
+      })), skills));
     }
     setMatchLoading(false);
   };
@@ -237,7 +286,7 @@ function PostProject() {
             className="grid gap-5 lg:grid-cols-[1fr_360px]"
           >
             {/* ── Left: Form ──────────────────────────────────────────── */}
-            <div className="space-y-5 rounded-2xl border border-white/10 bg-card/60 p-6 backdrop-blur-xl">
+            <div className="space-y-5 rounded-2xl border border-border bg-white p-6 ">
               {/* Title */}
               <Field label="Project title">
                 <input
@@ -317,7 +366,7 @@ function PostProject() {
                       className={`flex-1 rounded-xl py-2 text-sm font-medium transition ${
                         projectType === t
                           ? "bg-gradient-primary text-white shadow-glow"
-                          : "border border-white/10 bg-white/5 text-muted-foreground hover:text-foreground"
+                          : "border border-border bg-gray-50 text-muted-foreground hover:text-foreground"
                       }`}
                     >
                       {t}
@@ -336,14 +385,14 @@ function PostProject() {
                   <Zap className="h-4 w-4" />
                   Publish & Find Matches
                 </button>
-                <button className="rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-medium hover:bg-white/10 transition">
+                <button className="rounded-xl border border-border bg-gray-50 px-4 py-2.5 text-sm font-medium hover:bg-purple-50 transition">
                   Save draft
                 </button>
               </div>
             </div>
 
             {/* ── Right: AI Project Scoping ────────────────────────── */}
-            <div className="rounded-2xl border border-primary/25 bg-gradient-to-br from-primary/12 via-card/60 to-accent/10 p-5 backdrop-blur-xl h-fit sticky top-6">
+            <div className="rounded-2xl border border-primary/25 bg-gradient-to-br from-primary/12 via-card/60 to-accent/10 p-5  h-fit sticky top-6">
               <div className="flex items-center gap-2 mb-1">
                 <BrainCircuit className="h-4 w-4 text-accent" />
                 <span className="text-sm font-semibold">AI Project Scoping</span>
@@ -392,14 +441,14 @@ function PostProject() {
                     { k: "💰 Budget Range", v: scopingResult.budgetRange },
                     { k: "👥 Team Size", v: scopingResult.teamSize },
                   ].map(({ k, v }) => (
-                    <div key={k} className="rounded-xl border border-white/10 bg-white/5 p-3">
+                    <div key={k} className="rounded-xl border border-border bg-gray-50 p-3">
                       <div className="text-[10px] font-semibold text-accent mb-1">{k}</div>
                       <div className="text-xs text-foreground/90">{v}</div>
                     </div>
                   ))}
 
                   {/* Recommended skills */}
-                  <div className="rounded-xl border border-white/10 bg-white/5 p-3">
+                  <div className="rounded-xl border border-border bg-gray-50 p-3">
                     <div className="text-[10px] font-semibold text-accent mb-1.5">⚡ Recommended Skills</div>
                     <div className="flex flex-wrap gap-1">
                       {scopingResult.skills.map((s) => (
@@ -429,7 +478,7 @@ function PostProject() {
             className="space-y-5"
           >
             {/* Header */}
-            <div className="rounded-2xl border border-primary/25 bg-gradient-to-r from-primary/12 to-accent/8 p-5 backdrop-blur-xl">
+            <div className="rounded-2xl border border-primary/25 bg-gradient-to-r from-primary/12 to-accent/8 p-5 ">
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <div className="flex items-center gap-2 mb-1">
@@ -451,7 +500,7 @@ function PostProject() {
                 </div>
                 <button
                   onClick={() => setStep("form")}
-                  className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs font-medium hover:bg-white/10 transition shrink-0"
+                  className="flex items-center gap-1.5 rounded-xl border border-border bg-gray-50 px-3 py-2 text-xs font-medium hover:bg-purple-50 transition shrink-0"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" />
                   Edit project
@@ -465,17 +514,17 @@ function PostProject() {
                 {Array.from({ length: 5 }).map((_, i) => (
                   <div
                     key={i}
-                    className="rounded-2xl border border-white/10 bg-card/60 p-5 backdrop-blur-xl animate-pulse"
+                    className="rounded-2xl border border-border bg-white p-5  animate-pulse"
                     style={{ opacity: 1 - i * 0.15 }}
                   >
                     <div className="flex items-center gap-4">
-                      <div className="h-14 w-14 rounded-2xl bg-white/8" />
+                      <div className="h-14 w-14 rounded-2xl bg-gray-50" />
                       <div className="flex-1 space-y-2">
-                        <div className="h-4 w-40 rounded bg-white/8" />
-                        <div className="h-3 w-56 rounded bg-white/6" />
-                        <div className="h-2.5 w-32 rounded bg-white/5" />
+                        <div className="h-4 w-40 rounded bg-gray-50" />
+                        <div className="h-3 w-56 rounded bg-gray-50" />
+                        <div className="h-2.5 w-32 rounded bg-gray-50" />
                       </div>
-                      <div className="h-14 w-14 rounded-full bg-white/8" />
+                      <div className="h-14 w-14 rounded-full bg-gray-50" />
                     </div>
                   </div>
                 ))}
@@ -489,10 +538,10 @@ function PostProject() {
                     initial={{ opacity: 0, x: -20 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: i * 0.1 }}
-                    className={`group rounded-2xl border p-5 backdrop-blur-xl transition hover:shadow-glow ${
+                    className={`group rounded-2xl border p-5  transition hover:shadow-glow ${
                       i === 0
                         ? "border-primary/40 bg-gradient-to-r from-primary/10 to-card/60"
-                        : "border-white/10 bg-card/60 hover:border-white/20"
+                        : "border-border bg-white hover:border-purple-200"
                     }`}
                   >
                     <div className="flex flex-wrap items-start gap-4">
@@ -502,7 +551,7 @@ function PostProject() {
                           {f.avatar}
                         </div>
                         <div className={`absolute -top-1.5 -left-1.5 h-5 w-5 rounded-full flex items-center justify-center text-[9px] font-black text-white ${
-                          i === 0 ? "bg-amber-400" : "bg-white/20"
+                          i === 0 ? "bg-amber-400" : "bg-gray-500"
                         }`}>
                           #{i + 1}
                         </div>
@@ -536,7 +585,7 @@ function PostProject() {
                                 className={`rounded-full px-2.5 py-0.5 text-[10px] font-medium border ${
                                   isMatched
                                     ? "bg-neon-green/10 border-neon-green/30 text-neon-green"
-                                    : "bg-white/5 border-white/10 text-muted-foreground"
+                                    : "bg-gray-50 border-border text-muted-foreground"
                                 }`}
                               >
                                 {isMatched && <Check className="inline h-2.5 w-2.5 mr-0.5" />}
@@ -549,7 +598,7 @@ function PostProject() {
                         {/* Reasons */}
                         <div className="mt-2 flex flex-wrap gap-2">
                           {f.reasons.map((r) => (
-                            <span key={r} className="text-[10px] text-muted-foreground bg-white/4 rounded-lg px-2 py-0.5">
+                            <span key={r} className="text-[10px] text-muted-foreground bg-gray-50 rounded-lg px-2 py-0.5">
                               {r}
                             </span>
                           ))}
@@ -566,7 +615,7 @@ function PostProject() {
                           ].map(({ k, v }) => (
                             <div key={k} className="flex items-center gap-2">
                               <span>{k}</span>
-                              <div className="w-20 h-1.5 rounded-full bg-white/8">
+                              <div className="w-20 h-1.5 rounded-full bg-gray-50">
                                 <div className="h-full rounded-full bg-gradient-primary" style={{ width: `${v}%` }} />
                               </div>
                               <span className="font-bold text-foreground w-5 text-right">{v}</span>
@@ -591,7 +640,7 @@ function PostProject() {
                           <button className="rounded-xl bg-gradient-primary px-4 py-2 text-xs font-semibold text-white shadow-glow hover:opacity-90 transition whitespace-nowrap">
                             Invite to bid
                           </button>
-                          <button className="rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-xs font-medium hover:bg-white/10 transition whitespace-nowrap">
+                          <button className="rounded-xl border border-border bg-gray-50 px-4 py-2 text-xs font-medium hover:bg-purple-50 transition whitespace-nowrap">
                             View profile
                           </button>
                         </div>

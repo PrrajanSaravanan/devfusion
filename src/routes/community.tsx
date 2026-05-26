@@ -3,8 +3,19 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useState } from "react";
 import { SiteNav } from "@/components/SiteNav";
 import { SiteFooter } from "@/components/SiteFooter";
-import { communityPosts as mockPosts, skillChallenges, mentors } from "@/data/mock";
-import { useCommunityPosts, useToggleLike } from "@/hooks/useApi";
+import { useCommunityPosts, useToggleLike, useCreatePost } from "@/hooks/useApi";
+
+const SKILL_CHALLENGES = [
+  { id: "sc1", title: "React Performance Mastery", category: "Engineering", deadline: "4 days", prize: "$500", difficulty: "Hard", participants: 412 },
+  { id: "sc2", title: "Brand Identity Sprint", category: "Design", deadline: "6 days", prize: "$300", difficulty: "Medium", participants: 278 },
+  { id: "sc3", title: "LLM Eval Framework", category: "AI/ML", deadline: "9 days", prize: "$750", difficulty: "Expert", participants: 156 },
+];
+
+const MENTORS = [
+  { id: "mn1", name: "David Chen", title: "Ex-Google, AI Lead", avatar: "DC", expertise: ["LLMs", "MLOps", "RAG"], sessionPrice: 180, rating: 4.98, sessions: 312, available: true },
+  { id: "mn2", name: "Sophie Laurent", title: "Design Director, ex-Airbnb", avatar: "SL", expertise: ["Design Systems", "Product Design", "UX"], sessionPrice: 150, rating: 4.95, sessions: 248, available: true },
+  { id: "mn3", name: "Marcus Williams", title: "CTO & Startup Advisor", avatar: "MW", expertise: ["Architecture", "Scaling", "TypeScript"], sessionPrice: 200, rating: 4.97, sessions: 189, available: false },
+];
 import { useAuth } from "@/store/auth";
 import {
   Users, Heart, MessageSquare, Award, TrendingUp, Sparkles,
@@ -18,12 +29,21 @@ export const Route = createFileRoute("/community")({
 
 function Community() {
   const [activeTab, setActiveTab] = useState<"feed" | "challenges" | "mentors">("feed");
+  const [postBody, setPostBody] = useState("");
   const user = useAuth((s) => s.user);
-  const { data: apiPosts } = useCommunityPosts();
+  const { data: apiPosts, isLoading: postsLoading } = useCommunityPosts();
   const toggleLikeMutation = useToggleLike();
+  const createPostMutation = useCreatePost();
 
-  const posts = apiPosts ?? null;
+  const posts = apiPosts ?? [];
   const userId = user?.id;
+
+  const handlePost = () => {
+    if (!postBody.trim()) return;
+    createPostMutation.mutate({ body: postBody }, {
+      onSuccess: () => setPostBody(""),
+    });
+  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -52,7 +72,7 @@ function Community() {
               key={id}
               onClick={() => setActiveTab(id as any)}
               className={`flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition ${
-                activeTab === id ? "bg-gradient-primary text-white shadow-glow" : "border border-white/10 bg-card/60 text-muted-foreground hover:text-foreground"
+                activeTab === id ? "bg-gradient-primary text-white shadow-glow" : "border border-border bg-white text-muted-foreground hover:text-foreground"
               }`}
             >
               <Icon className="h-4 w-4" />
@@ -67,19 +87,43 @@ function Community() {
               {/* Posts */}
               <div className="space-y-4">
                 {/* Create post */}
-                <div className="rounded-2xl border border-white/10 bg-card/60 p-4 backdrop-blur-xl">
+                <div className="rounded-2xl border border-border bg-white p-4 ">
                   <div className="flex gap-3">
-                    <div className="h-9 w-9 shrink-0 rounded-xl bg-gradient-primary flex items-center justify-center text-xs font-bold text-white">AK</div>
-                    <button className="flex-1 rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-left text-sm text-muted-foreground hover:border-primary/30 transition">
-                      Share something with the community…
-                    </button>
-                    <button className="rounded-xl bg-gradient-primary px-4 py-2 text-xs font-semibold text-white shadow-glow flex items-center gap-1.5 hover:opacity-90 transition">
+                    <div className="h-9 w-9 shrink-0 rounded-xl bg-gradient-primary flex items-center justify-center text-xs font-bold text-white">
+                      {user?.name ? user.name.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase() : "U"}
+                    </div>
+                    <textarea
+                      value={postBody}
+                      onChange={(e) => setPostBody(e.target.value)}
+                      placeholder="Share something with the community…"
+                      rows={postBody ? 3 : 1}
+                      className="flex-1 rounded-xl border border-border bg-gray-50 px-4 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-primary/30 resize-none transition"
+                    />
+                    <button
+                      onClick={handlePost}
+                      disabled={!postBody.trim() || createPostMutation.isPending}
+                      className="rounded-xl bg-gradient-primary px-4 py-2 text-xs font-semibold text-white shadow-glow flex items-center gap-1.5 hover:opacity-90 transition disabled:opacity-50"
+                    >
                       <Plus className="h-3.5 w-3.5" /> Post
                     </button>
                   </div>
                 </div>
 
-                {(posts ?? mockPosts).map((post, i) => {
+                {postsLoading && (
+                  <div className="flex items-center justify-center py-12">
+                    <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary/30 border-t-primary" />
+                  </div>
+                )}
+
+                {!postsLoading && posts.length === 0 && (
+                  <div className="rounded-2xl border border-dashed border-border bg-white p-12 text-center">
+                    <MessageSquare className="h-10 w-10 text-muted-foreground mx-auto mb-3" />
+                    <h3 className="font-semibold mb-1">No posts yet</h3>
+                    <p className="text-sm text-muted-foreground">Be the first to share something with the community.</p>
+                  </div>
+                )}
+
+                {posts.map((post, i) => {
                   // Normalize API vs mock post shape
                   const isApi = "_id" in post;
                   const id = isApi ? (post as any)._id : (post as any).id;
@@ -99,7 +143,7 @@ function Community() {
                     initial={{ opacity: 0, y: 16 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: i * 0.06 }}
-                    className="rounded-2xl border border-white/10 bg-card/60 p-5 backdrop-blur-xl"
+                    className="rounded-2xl border border-border bg-white p-5 "
                   >
                     <div className="flex items-start gap-3 mb-3">
                       <div className="h-10 w-10 shrink-0 rounded-xl bg-gradient-primary flex items-center justify-center text-xs font-bold text-white">
@@ -144,20 +188,20 @@ function Community() {
               {/* Sidebar */}
               <div className="space-y-4">
                 {/* Trending */}
-                <div className="rounded-2xl border border-white/10 bg-card/60 p-4 backdrop-blur-xl">
+                <div className="rounded-2xl border border-border bg-white p-4 ">
                   <div className="flex items-center gap-2 text-xs font-semibold mb-3">
                     <TrendingUp className="h-3.5 w-3.5 text-accent" />
                     Trending Topics
                   </div>
                   {["#LLMs", "#DesignSystems", "#NextJS", "#TypeScript", "#WebGL", "#RAG"].map((t) => (
-                    <button key={t} className="block w-full rounded-lg px-2 py-1.5 text-left text-xs text-muted-foreground hover:bg-white/5 hover:text-primary transition">
+                    <button key={t} className="block w-full rounded-lg px-2 py-1.5 text-left text-xs text-muted-foreground hover:bg-gray-50 hover:text-primary transition">
                       {t}
                     </button>
                   ))}
                 </div>
 
                 {/* Featured creators */}
-                <div className="rounded-2xl border border-white/10 bg-card/60 p-4 backdrop-blur-xl">
+                <div className="rounded-2xl border border-border bg-white p-4 ">
                   <div className="flex items-center gap-2 text-xs font-semibold mb-3">
                     <Sparkles className="h-3.5 w-3.5 text-primary" />
                     Featured Creators
@@ -174,7 +218,7 @@ function Community() {
                           <div className="text-xs font-semibold">{c.name}</div>
                           <div className="text-[10px] text-muted-foreground">{c.role}</div>
                         </div>
-                        <button className="rounded-lg bg-white/8 border border-white/12 px-2 py-1 text-[10px] font-medium hover:bg-primary/10 hover:text-primary transition">
+                        <button className="rounded-lg bg-gray-50 border border-border px-2 py-1 text-[10px] font-medium hover:bg-primary/10 hover:text-primary transition">
                           Follow
                         </button>
                       </div>
@@ -187,13 +231,13 @@ function Community() {
 
           {activeTab === "challenges" && (
             <motion.div key="challenges" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {skillChallenges.map((c, i) => (
+              {SKILL_CHALLENGES.map((c, i) => (
                 <motion.div
                   key={c.id}
                   initial={{ opacity: 0, y: 16 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: i * 0.08 }}
-                  className="rounded-2xl border border-white/10 bg-card/60 p-5 backdrop-blur-xl transition hover:border-primary/25 hover:-translate-y-1"
+                  className="rounded-2xl border border-border bg-white p-5  transition hover:border-primary/25 hover:-translate-y-1"
                 >
                   <div className="flex items-start justify-between mb-3">
                     <div className={`rounded-xl px-2.5 py-1 text-[10px] font-bold border ${
@@ -211,11 +255,11 @@ function Community() {
                   <h3 className="font-semibold font-display mb-1">{c.title}</h3>
                   <div className="text-xs text-muted-foreground mb-3">{c.category}</div>
                   <div className="grid grid-cols-2 gap-2 mb-4 text-xs">
-                    <div className="rounded-lg bg-white/5 border border-white/8 p-2 text-center">
+                    <div className="rounded-lg bg-gray-50 border border-border p-2 text-center">
                       <div className="font-bold">{c.participants}</div>
                       <div className="text-muted-foreground">Participants</div>
                     </div>
-                    <div className="rounded-lg bg-white/5 border border-white/8 p-2 text-center">
+                    <div className="rounded-lg bg-gray-50 border border-border p-2 text-center">
                       <div className="font-bold flex items-center justify-center gap-1">
                         <Clock className="h-3 w-3 text-accent" />{c.deadline}
                       </div>
@@ -232,13 +276,13 @@ function Community() {
 
           {activeTab === "mentors" && (
             <motion.div key="mentors" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {mentors.map((m, i) => (
+              {MENTORS.map((m, i) => (
                 <motion.div
                   key={m.id}
                   initial={{ opacity: 0, y: 16 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: i * 0.08 }}
-                  className="rounded-2xl border border-white/10 bg-card/60 p-5 backdrop-blur-xl transition hover:border-primary/25 hover:-translate-y-1"
+                  className="rounded-2xl border border-border bg-white p-5  transition hover:border-primary/25 hover:-translate-y-1"
                 >
                   <div className="flex items-start gap-3 mb-4">
                     <div className="relative h-12 w-12 shrink-0 rounded-2xl bg-gradient-primary flex items-center justify-center text-sm font-bold text-white">
@@ -269,7 +313,7 @@ function Community() {
                     <button className={`rounded-xl px-4 py-2 text-xs font-semibold transition ${
                       m.available
                         ? "bg-gradient-primary text-white shadow-glow hover:opacity-90"
-                        : "border border-white/10 bg-white/5 text-muted-foreground cursor-not-allowed"
+                        : "border border-border bg-gray-50 text-muted-foreground cursor-not-allowed"
                     }`}>
                       {m.available ? "Book Session" : "Waitlist"}
                     </button>

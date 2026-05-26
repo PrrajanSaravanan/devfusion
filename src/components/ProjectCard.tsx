@@ -21,6 +21,7 @@ type ProjectLike = {
 interface Props {
   p: ProjectLike;
   index?: number;
+  onApply?: (projectId: string) => void;
 }
 
 const COMPLEXITY_COLOR: Record<string, string> = {
@@ -29,7 +30,7 @@ const COMPLEXITY_COLOR: Record<string, string> = {
   High: "text-neon-pink border-neon-pink/30 bg-neon-pink/10",
 };
 
-export function ProjectCard({ p, index = 0 }: Props) {
+export function ProjectCard({ p, index = 0, onApply }: Props) {
   const complexity = p.complexity ?? "Medium";
 
   return (
@@ -39,13 +40,13 @@ export function ProjectCard({ p, index = 0 }: Props) {
       viewport={{ once: true }}
       transition={{ delay: index * 0.07 }}
       whileHover={{ y: -3, transition: { duration: 0.2 } }}
-      className="group relative overflow-hidden rounded-2xl border border-white/10 bg-card/60 p-5 backdrop-blur-xl shadow-card transition-all hover:border-accent/30 hover:shadow-glow-accent"
+      className="group relative overflow-hidden rounded-2xl border border-border bg-white p-5  shadow-card transition-all hover:border-accent/30 hover:shadow-glow-accent"
     >
       <div className="pointer-events-none absolute -right-8 -bottom-8 h-28 w-28 rounded-full bg-accent/15 blur-3xl opacity-0 transition group-hover:opacity-100" />
 
       {/* Header */}
       <div className="flex items-start gap-3">
-        <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-accent/20 to-primary/20 border border-white/10">
+        <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-accent/20 to-primary/20 border border-border">
           <Zap className="h-5 w-5 text-accent" />
         </div>
         <div className="flex-1 min-w-0">
@@ -69,7 +70,7 @@ export function ProjectCard({ p, index = 0 }: Props) {
           { icon: Clock, label: "Timeline", value: p.deadline },
           { icon: Users, label: "Proposals", value: String(p.proposals ?? p.proposalsCount ?? 0) },
         ].map(({ icon: Icon, label, value }) => (
-          <div key={label} className="rounded-xl border border-white/8 bg-white/4 p-2">
+          <div key={label} className="rounded-xl border border-border bg-gray-50 p-2">
             <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
               <Icon className="h-3 w-3" />
               {label}
@@ -93,6 +94,7 @@ export function ProjectCard({ p, index = 0 }: Props) {
       <div className="mt-4">
         <Button
           size="sm"
+          onClick={() => onApply?.(p._id ?? p.id ?? "")}
           className="w-full bg-gradient-primary text-white text-xs shadow-glow hover:opacity-90 group/btn"
         >
           Apply Now

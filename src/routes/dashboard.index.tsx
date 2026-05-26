@@ -3,12 +3,8 @@ import { motion } from "framer-motion";
 import { DashboardShell } from "@/components/DashboardShell";
 import {
   Wallet, Briefcase, Target, ShieldCheck, Sparkles, TrendingUp,
-  MessageSquare, ArrowRight, Zap, BarChart3, Star, Clock,
+  MessageSquare, ArrowRight, Zap,
 } from "lucide-react";
-import {
-  earningsSeries as mockEarningsSeries, messages as mockMessages,
-  projects as mockProjects, proposals as mockProposals,
-} from "@/data/mock";
 import { useEarnings, useConversations, useProjects, useMyProposals } from "@/hooks/useApi";
 import { useAuth } from "@/store/auth";
 import {
@@ -35,7 +31,7 @@ function StatWidget({
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       whileHover={{ y: -2 }}
-      className="group relative overflow-hidden rounded-2xl border border-white/10 bg-card/60 p-5 backdrop-blur-xl transition hover:border-primary/20"
+      className="group relative overflow-hidden rounded-2xl border border-border bg-white p-5  transition hover:border-primary/20"
     >
       <div className="pointer-events-none absolute -right-6 -bottom-6 h-20 w-20 rounded-full bg-primary/10 blur-2xl opacity-0 transition group-hover:opacity-100" />
       <div className="flex items-start justify-between">
@@ -58,14 +54,14 @@ function FreelancerDashboard() {
   const user = useAuth((s) => s.user);
   const firstName = user?.name?.split(" ")[0] ?? "Alex";
 
-  const { data: earnings } = useEarnings();
-  const { data: conversations } = useConversations();
-  const { data: apiProjects } = useProjects();
-  const { data: apiProposals } = useMyProposals();
+  const { data: earnings, isLoading: earningsLoading } = useEarnings();
+  const { data: conversations, isLoading: convsLoading } = useConversations();
+  const { data: apiProjects, isLoading: projectsLoading } = useProjects();
+  const { data: apiProposals, isLoading: proposalsLoading } = useMyProposals();
 
-  const earningsSeries = earnings?.series?.map((s) => ({ m: s.month.slice(0, 3), v: s.amount })) ?? mockEarningsSeries;
-  const displayProjects = apiProjects ?? mockProjects;
-  const displayProposals = apiProposals ?? mockProposals;
+  const earningsSeries = earnings?.series?.map((s) => ({ m: s.month.slice(0, 3), v: s.amount })) ?? [];
+  const displayProjects = apiProjects ?? [];
+  const displayProposals = apiProposals ?? [];
 
   return (
     <DashboardShell
@@ -82,7 +78,7 @@ function FreelancerDashboard() {
         ].map(({ label, icon: Icon }) => (
           <button
             key={label}
-            className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-muted-foreground transition hover:border-primary/30 hover:bg-primary/10 hover:text-primary"
+            className="inline-flex items-center gap-2 rounded-xl border border-border bg-gray-50 px-3 py-1.5 text-xs font-medium text-muted-foreground transition hover:border-primary/30 hover:bg-primary/10 hover:text-primary"
           >
             <Icon className="h-3.5 w-3.5" />
             {label}
@@ -94,24 +90,24 @@ function FreelancerDashboard() {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatWidget
           label="Total earnings"
-          value={earnings ? `$${earnings.total.toLocaleString()}` : "$48,210"}
-          delta={earnings ? `$${earnings.pending.toLocaleString()} pending` : "+12.4% MoM"}
+          value={earningsLoading ? "…" : earnings ? `$${earnings.total.toLocaleString()}` : "$0"}
+          delta={earnings ? `$${earnings.pending.toLocaleString()} pending` : "No earnings yet"}
           icon={<Wallet className="h-5 w-5 text-primary" />}
           accent="primary"
-          trend={earnings?.pending ? "neutral" : "up"}
+          trend={earnings?.pending ? "neutral" : "neutral"}
         />
         <StatWidget
           label="Active contracts"
-          value={earnings ? String(earnings.activeContracts) : "6"}
-          delta="2 ending soon"
+          value={earningsLoading ? "…" : String(earnings?.activeContracts ?? 0)}
+          delta="Contracts in progress"
           icon={<Briefcase className="h-5 w-5 text-accent" />}
           accent="accent"
           trend="neutral"
         />
         <StatWidget
-          label="Proposal success"
-          value="68%"
-          delta="+4 pts"
+          label="Proposals sent"
+          value={proposalsLoading ? "…" : String(displayProposals.length)}
+          delta={displayProposals.length === 0 ? "Send your first proposal" : `${displayProposals.filter((p) => p.status === "Accepted").length} accepted`}
           icon={<Target className="h-5 w-5 text-chart-4" />}
           accent="chart-4"
         />
@@ -127,7 +123,7 @@ function FreelancerDashboard() {
       {/* Row 2 */}
       <div className="mt-4 grid gap-4 lg:grid-cols-3">
         {/* Earnings chart */}
-        <div className="lg:col-span-2 rounded-2xl border border-white/10 bg-card/60 p-6 backdrop-blur-xl">
+        <div className="lg:col-span-2 rounded-2xl border border-border bg-white p-6 ">
           <div className="flex items-center justify-between mb-4">
             <div>
               <h3 className="text-base font-semibold font-display">Earnings analytics</h3>
@@ -148,11 +144,11 @@ function FreelancerDashboard() {
                     <stop offset="100%" stopColor="#8B5CF6" stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <XAxis dataKey="m" stroke="rgba(248,250,252,0.3)" fontSize={11} tickLine={false} axisLine={false} />
-                <YAxis stroke="rgba(248,250,252,0.3)" fontSize={11} tickLine={false} axisLine={false} tickFormatter={(v) => `$${v / 1000}k`} />
+                <XAxis dataKey="m" stroke="#9ca3af" fontSize={11} tickLine={false} axisLine={false} />
+                <YAxis stroke="#9ca3af" fontSize={11} tickLine={false} axisLine={false} tickFormatter={(v) => `$${v / 1000}k`} />
                 <Tooltip
                   contentStyle={{
-                    background: "rgba(9,11,17,0.95)", border: "1px solid rgba(255,255,255,0.1)",
+                    background: "rgba(255,255,255,0.98)", border: "1px solid #ede9f8",
                     borderRadius: 12, fontSize: 12,
                   }}
                   formatter={(v: number) => [`$${v.toLocaleString()}`, "Earnings"]}
@@ -166,7 +162,7 @@ function FreelancerDashboard() {
         {/* AI Suggestions + Profile */}
         <div className="space-y-4">
           {/* Profile completion */}
-          <div className="rounded-2xl border border-white/10 bg-card/60 p-4 backdrop-blur-xl">
+          <div className="rounded-2xl border border-border bg-white p-4 ">
             <div className="flex items-center justify-between mb-3">
               <div className="text-sm font-semibold">Profile completion</div>
               <span className="text-xs text-accent font-bold">92%</span>
@@ -180,7 +176,7 @@ function FreelancerDashboard() {
                   { label: "LinkedIn linked", done: false },
                 ].map(({ label, done }) => (
                   <div key={label} className="flex items-center gap-2 text-xs">
-                    <div className={`h-3.5 w-3.5 rounded-full flex items-center justify-center shrink-0 ${done ? "bg-neon-green/20 border border-neon-green/40" : "bg-white/8 border border-white/15"}`}>
+                    <div className={`h-3.5 w-3.5 rounded-full flex items-center justify-center shrink-0 ${done ? "bg-neon-green/20 border border-neon-green/40" : "bg-gray-50 border border-border"}`}>
                       {done && <span className="text-neon-green text-[8px]">✓</span>}
                     </div>
                     <span className={done ? "text-foreground" : "text-muted-foreground"}>{label}</span>
@@ -191,7 +187,7 @@ function FreelancerDashboard() {
           </div>
 
           {/* AI Suggestions */}
-          <div className="rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/12 to-accent/8 p-4 backdrop-blur-xl">
+          <div className="rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/12 to-accent/8 p-4 ">
             <div className="flex items-center gap-2 text-sm font-semibold mb-3">
               <Sparkles className="h-4 w-4 text-accent" />
               AI Suggestions
@@ -202,7 +198,7 @@ function FreelancerDashboard() {
                 "Proposals sent within 2h win 22% more often.",
                 "Verify TypeScript to unlock 14 new matches this week.",
               ].map((t, i) => (
-                <li key={i} className="flex items-start gap-2 rounded-xl border border-white/10 bg-white/5 p-2.5">
+                <li key={i} className="flex items-start gap-2 rounded-xl border border-border bg-gray-50 p-2.5">
                   <Sparkles className="h-3 w-3 text-accent mt-0.5 shrink-0" />
                   {t}
                 </li>
@@ -215,7 +211,7 @@ function FreelancerDashboard() {
       {/* Row 3 */}
       <div className="mt-4 grid gap-4 lg:grid-cols-3">
         {/* Projects */}
-        <div className="lg:col-span-2 rounded-2xl border border-white/10 bg-card/60 p-6 backdrop-blur-xl">
+        <div className="lg:col-span-2 rounded-2xl border border-border bg-white p-6 ">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-base font-semibold font-display">Recommended projects</h3>
             <Link to="/marketplace" className="text-xs text-accent hover:underline flex items-center gap-1">
@@ -223,41 +219,62 @@ function FreelancerDashboard() {
             </Link>
           </div>
           <div className="divide-y divide-white/5">
-            {displayProjects.slice(0, 4).map((p) => (
-              <div key={(p as any)._id ?? (p as any).id} className="flex items-center justify-between py-3 group">
-                <div className="flex-1 min-w-0 pr-3">
-                  <div className="text-sm font-medium group-hover:text-primary transition line-clamp-1">{p.title}</div>
-                  <div className="text-xs text-muted-foreground flex items-center gap-2 mt-0.5">
-                    <span>{p.budget}</span>
-                    <span>·</span>
-                    <span>{p.deadline}</span>
-                    <span>·</span>
-                    <span>{(p as any).proposalsCount ?? (p as any).proposals ?? 0} proposals</span>
-                  </div>
-                </div>
-                <Button size="sm" variant="outline" className="border-white/10 bg-white/5 text-xs hover:border-primary/30 hover:bg-primary/10 shrink-0">
-                  Apply
-                </Button>
+            {projectsLoading ? (
+              <div className="flex items-center justify-center py-8">
+                <div className="h-6 w-6 rounded-full border-4 border-primary/30 border-t-primary animate-spin" />
               </div>
-            ))}
+            ) : displayProjects.length === 0 ? (
+              <div className="py-8 text-center">
+                <p className="text-sm text-muted-foreground">No projects yet.</p>
+                <Link to="/marketplace" className="mt-2 inline-block text-xs text-primary hover:underline">
+                  Browse projects to get started
+                </Link>
+              </div>
+            ) : (
+              displayProjects.slice(0, 4).map((p) => (
+                <div key={(p as any)._id ?? (p as any).id} className="flex items-center justify-between py-3 group">
+                  <div className="flex-1 min-w-0 pr-3">
+                    <div className="text-sm font-medium group-hover:text-primary transition line-clamp-1">{p.title}</div>
+                    <div className="text-xs text-muted-foreground flex items-center gap-2 mt-0.5">
+                      <span>{p.budget}</span>
+                      <span>·</span>
+                      <span>{p.deadline}</span>
+                      <span>·</span>
+                      <span>{(p as any).proposalsCount ?? (p as any).proposals ?? 0} proposals</span>
+                    </div>
+                  </div>
+                  <Button size="sm" variant="outline" className="border-border bg-gray-50 text-xs hover:border-primary/30 hover:bg-primary/10 shrink-0">
+                    Apply
+                  </Button>
+                </div>
+              ))
+            )}
           </div>
         </div>
 
         {/* Messages */}
-        <div className="rounded-2xl border border-white/10 bg-card/60 p-5 backdrop-blur-xl">
+        <div className="rounded-2xl border border-border bg-white p-5 ">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2 text-sm font-semibold">
               <MessageSquare className="h-4 w-4 text-accent" />
               Messages
             </div>
             <span className="rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold text-white">
-            {conversations ? conversations.filter((c) => c.unread > 0).length : 3}
-          </span>
+              {conversations ? conversations.filter((c) => c.unread > 0).length : 0}
+            </span>
           </div>
           <ul className="space-y-2.5">
-            {conversations
-              ? conversations.slice(0, 4).map((c) => (
-                <li key={c.partner._id} className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/4 p-2.5 transition hover:border-primary/20 cursor-pointer">
+            {convsLoading ? (
+              <li className="flex items-center justify-center py-6">
+                <div className="h-5 w-5 rounded-full border-4 border-primary/30 border-t-primary animate-spin" />
+              </li>
+            ) : !conversations || conversations.length === 0 ? (
+              <li className="py-4 text-center">
+                <p className="text-xs text-muted-foreground">No messages yet.</p>
+              </li>
+            ) : (
+              conversations.slice(0, 4).map((c) => (
+                <li key={c.partner._id} className="flex items-start gap-3 rounded-xl border border-border bg-gray-50 p-2.5 transition hover:border-primary/20 cursor-pointer">
                   <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-primary text-xs font-bold text-white">
                     {c.partner.avatar}
                   </div>
@@ -273,25 +290,10 @@ function FreelancerDashboard() {
                   {c.unread > 0 && <span className="h-2 w-2 rounded-full bg-accent mt-1 shrink-0" />}
                 </li>
               ))
-              : mockMessages.map((m) => (
-                <li key={m.id} className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/4 p-2.5 transition hover:border-primary/20 cursor-pointer">
-                  <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-primary text-xs font-bold text-white">
-                    {m.avatar}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between">
-                      <div className="text-xs font-semibold truncate">{m.from}</div>
-                      <div className="text-[10px] text-muted-foreground shrink-0 ml-1">{m.time}</div>
-                    </div>
-                    <div className="text-[11px] text-muted-foreground truncate">{m.preview}</div>
-                  </div>
-                  {m.unread && <span className="h-2 w-2 rounded-full bg-accent mt-1 shrink-0" />}
-                </li>
-              ))
-            }
+            )}
           </ul>
           <Link to="/dashboard/messages">
-            <button className="mt-3 w-full rounded-xl border border-white/10 bg-white/5 py-1.5 text-xs text-center text-muted-foreground hover:text-foreground transition">
+            <button className="mt-3 w-full rounded-xl border border-border bg-gray-50 py-1.5 text-xs text-center text-muted-foreground hover:text-foreground transition">
               Open all messages
             </button>
           </Link>
@@ -299,13 +301,25 @@ function FreelancerDashboard() {
       </div>
 
       {/* Row 4 — Proposals */}
-      <div className="mt-4 rounded-2xl border border-white/10 bg-card/60 p-6 backdrop-blur-xl">
+      <div className="mt-4 rounded-2xl border border-border bg-white p-6 ">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-base font-semibold font-display">Recent proposals</h3>
           <Link to="/dashboard/proposals" className="text-xs text-accent hover:underline flex items-center gap-1">
             View all <ArrowRight className="h-3 w-3" />
           </Link>
         </div>
+        {proposalsLoading ? (
+          <div className="flex items-center justify-center py-8">
+            <div className="h-6 w-6 rounded-full border-4 border-primary/30 border-t-primary animate-spin" />
+          </div>
+        ) : displayProposals.length === 0 ? (
+          <div className="py-8 text-center">
+            <p className="text-sm text-muted-foreground">No proposals yet.</p>
+            <Link to="/marketplace" className="mt-2 inline-block text-xs text-primary hover:underline">
+              Browse projects to get started
+            </Link>
+          </div>
+        ) : null}
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {displayProposals.slice(0, 4).map((p) => {
             const isApi = "_id" in p;
@@ -320,7 +334,7 @@ function FreelancerDashboard() {
               ? ((p as any).project?.postedBy?.name ?? "Client")
               : (p as any).client;
             return (
-              <div key={id} className="rounded-xl border border-white/10 bg-white/4 p-3">
+              <div key={id} className="rounded-xl border border-border bg-gray-50 p-3">
                 <div className="flex items-center justify-between mb-2">
                   <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold border ${
                     status === "Accepted" ? "bg-neon-green/10 border-neon-green/30 text-neon-green" :
@@ -333,7 +347,7 @@ function FreelancerDashboard() {
                 </div>
                 <div className="text-xs font-medium line-clamp-2">{projectTitle}</div>
                 <div className="text-[10px] text-muted-foreground mt-1">{bidVal} · {clientVal}</div>
-                <div className="mt-2 h-1 rounded-full bg-white/8">
+                <div className="mt-2 h-1 rounded-full bg-gray-50">
                   <div className="h-full rounded-full bg-gradient-primary" style={{ width: `${aiScore}%` }} />
                 </div>
               </div>

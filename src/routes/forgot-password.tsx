@@ -13,7 +13,7 @@ export const Route = createFileRoute("/forgot-password")({
       footer={<><Link to="/login" className="text-accent hover:underline">Back to sign in</Link></>}
     >
       <form className="grid gap-4" onSubmit={(e) => e.preventDefault()}>
-        <div className="grid gap-1.5"><Label>Email</Label><Input type="email" className="h-11 border-white/15 bg-white/5" placeholder="you@company.com" /></div>
+        <div className="grid gap-1.5"><Label>Email</Label><Input type="email" className="h-11 border-border bg-gray-50" placeholder="you@company.com" /></div>
         <Button className="h-11 bg-gradient-primary text-white shadow-glow hover:opacity-95">Send reset link</Button>
       </form>
     </AuthShell>

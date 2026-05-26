@@ -101,11 +101,11 @@ function Register() {
           <div className="flex items-center gap-2">
             {steps.map((s, i) => (
               <div key={s} className="flex items-center gap-2 flex-1">
-                <div className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold transition-all ${i <= step ? "bg-gradient-primary text-white shadow-glow" : "bg-white/10 text-muted-foreground"}`}>
+                <div className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold transition-all ${i <= step ? "bg-gradient-primary text-white shadow-glow" : "bg-purple-50 text-muted-foreground"}`}>
                   {i < step ? <Check className="h-3.5 w-3.5" /> : i + 1}
                 </div>
                 <span className={`text-xs ${i === step ? "font-semibold text-foreground" : "text-muted-foreground"}`}>{s}</span>
-                {i < steps.length - 1 && <div className={`flex-1 h-px ${i < step ? "bg-primary" : "bg-white/10"}`} />}
+                {i < steps.length - 1 && <div className={`flex-1 h-px ${i < step ? "bg-primary" : "bg-purple-50"}`} />}
               </div>
             ))}
           </div>
@@ -136,7 +136,7 @@ function Register() {
                     <label className="block text-xs font-medium mb-1.5">Full name</label>
                     <div className="relative">
                       <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                      <input {...register("name")} placeholder="Alex Kim" className="w-full rounded-xl border border-white/12 bg-white/5 pl-10 pr-4 py-2.5 text-sm outline-none transition focus:border-primary/40 focus:ring-1 focus:ring-primary/20 placeholder:text-muted-foreground" />
+                      <input {...register("name")} placeholder="Alex Kim" className="w-full rounded-xl border border-border bg-gray-50 pl-10 pr-4 py-2.5 text-sm outline-none transition focus:border-primary/40 focus:ring-1 focus:ring-primary/20 placeholder:text-muted-foreground" />
                     </div>
                     {errors.name && <p className="mt-1 text-xs text-destructive">{errors.name.message}</p>}
                   </div>
@@ -144,7 +144,7 @@ function Register() {
                     <label className="block text-xs font-medium mb-1.5">Email address</label>
                     <div className="relative">
                       <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                      <input {...register("email")} type="email" placeholder="you@company.com" className="w-full rounded-xl border border-white/12 bg-white/5 pl-10 pr-4 py-2.5 text-sm outline-none transition focus:border-primary/40 focus:ring-1 focus:ring-primary/20 placeholder:text-muted-foreground" />
+                      <input {...register("email")} type="email" placeholder="you@company.com" className="w-full rounded-xl border border-border bg-gray-50 pl-10 pr-4 py-2.5 text-sm outline-none transition focus:border-primary/40 focus:ring-1 focus:ring-primary/20 placeholder:text-muted-foreground" />
                     </div>
                     {errors.email && <p className="mt-1 text-xs text-destructive">{errors.email.message}</p>}
                   </div>
@@ -152,7 +152,7 @@ function Register() {
                     <label className="block text-xs font-medium mb-1.5">Password</label>
                     <div className="relative">
                       <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                      <input {...register("password")} type={showPass ? "text" : "password"} placeholder="Min. 8 characters" className="w-full rounded-xl border border-white/12 bg-white/5 pl-10 pr-10 py-2.5 text-sm outline-none transition focus:border-primary/40 focus:ring-1 focus:ring-primary/20 placeholder:text-muted-foreground" />
+                      <input {...register("password")} type={showPass ? "text" : "password"} placeholder="Min. 8 characters" className="w-full rounded-xl border border-border bg-gray-50 pl-10 pr-10 py-2.5 text-sm outline-none transition focus:border-primary/40 focus:ring-1 focus:ring-primary/20 placeholder:text-muted-foreground" />
                       <button type="button" onClick={() => setShowPass((v) => !v)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
                         {showPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                       </button>
@@ -193,7 +193,7 @@ function Register() {
                       whileHover={{ scale: 1.01 }}
                       whileTap={{ scale: 0.98 }}
                       onClick={() => setRole(id)}
-                      className={`w-full flex items-center gap-4 rounded-2xl border p-4 text-left transition ${role === id ? "border-primary/50 bg-primary/12 ring-1 ring-primary/30" : "border-white/10 bg-white/5 hover:border-white/20"}`}
+                      className={`w-full flex items-center gap-4 rounded-2xl border p-4 text-left transition ${role === id ? "border-primary/50 bg-primary/12 ring-1 ring-primary/30" : "border-border bg-gray-50 hover:border-purple-200"}`}
                     >
                       <span className="text-2xl">{emoji}</span>
                       <div className="flex-1">
@@ -260,7 +260,7 @@ function Register() {
                     Go to Dashboard
                   </button>
                   <Link to="/marketplace">
-                    <button className="w-full rounded-xl border border-white/12 bg-white/5 py-2.5 text-sm font-medium hover:bg-white/10 transition">
+                    <button className="w-full rounded-xl border border-border bg-gray-50 py-2.5 text-sm font-medium hover:bg-purple-50 transition">
                       Explore Marketplace
                     </button>
                   </Link>

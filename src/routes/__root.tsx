@@ -7,8 +7,9 @@ import {
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "../store/auth";
+import { getAccessToken } from "../lib/api";
 
 import appCss from "../styles.css?url";
 
@@ -113,14 +114,28 @@ function RootShell({ children }: { children: React.ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const hydrate = useAuth((s) => s.hydrate);
+  const user = useAuth((s) => s.user);
+  const loading = useAuth((s) => s.loading);
+  const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
-    hydrate();
+    hydrate().finally(() => setHydrated(true));
   }, [hydrate]);
+
+  // Show a centered spinner on the first render when there is a stored token
+  // but the user hasn't been loaded yet.
+  const hasToken = typeof window !== "undefined" && !!getAccessToken();
+  const showSpinner = !hydrated && hasToken && !user && loading;
 
   return (
     <QueryClientProvider client={queryClient}>
-      <Outlet />
+      {showSpinner ? (
+        <div className="flex min-h-screen items-center justify-center bg-background">
+          <div className="h-8 w-8 rounded-full border-4 border-primary/30 border-t-primary animate-spin" />
+        </div>
+      ) : (
+        <Outlet />
+      )}
     </QueryClientProvider>
   );
 }

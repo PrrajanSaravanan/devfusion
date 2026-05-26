@@ -6,12 +6,13 @@ export function DashboardShell({
   variant, title, subtitle, children,
 }: { variant: "freelancer" | "client"; title: string; subtitle?: string; children: ReactNode }) {
   return (
-    <div className="flex min-h-screen bg-background text-foreground">
+    <div className="flex min-h-screen bg-[#f8f7fc] text-foreground">
       <AppSidebar variant={variant} />
-      <main className="relative min-w-0 flex-1 px-4 pb-16 sm:px-8">
-        <div className="pointer-events-none fixed inset-0 -z-10 bg-hero-radial opacity-40" />
+      <main className="relative min-w-0 flex-1 flex flex-col">
         <TopBar title={title} subtitle={subtitle} />
-        {children}
+        <div className="flex-1 px-5 pb-16 sm:px-8 pt-2">
+          {children}
+        </div>
       </main>
     </div>
   );

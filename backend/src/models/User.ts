@@ -22,6 +22,7 @@ export interface IUser extends Document {
   hourlyRate: number;
   match: number;
   isVerified: boolean;
+  verificationStatus: "none" | "pending" | "verified" | "rejected";
   available: boolean;
   location: string;
   bio: string;
@@ -59,6 +60,7 @@ const userSchema = new Schema<IUser>(
     hourlyRate: { type: Number, default: 0 },
     match: { type: Number, default: 0 },
     isVerified: { type: Boolean, default: false },
+    verificationStatus: { type: String, enum: ["none", "pending", "verified", "rejected"], default: "none" },
     available: { type: Boolean, default: true },
     location: { type: String, default: "" },
     bio: { type: String, default: "" },

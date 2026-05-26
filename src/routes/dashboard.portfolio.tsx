@@ -3,8 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useState } from "react";
 import { DashboardShell } from "@/components/DashboardShell";
 import { Sparkles, Plus, ExternalLink, Github, Pencil, Trash2, X, Save, BarChart3, Check, Loader2, AlertTriangle, Info } from "lucide-react";
-import { portfolioProjects } from "@/data/mock";
-import { useAIPortfolioReview } from "@/hooks/useApi";
+import { useAIPortfolioReview, useMyPortfolio, useCreatePortfolioItem, useUpdatePortfolioItem, useDeletePortfolioItem } from "@/hooks/useApi";
 import { ProgressRing } from "@/components/ui/ProgressRing";
 
 type PortfolioProject = {
@@ -96,7 +95,6 @@ export const Route = createFileRoute("/dashboard/portfolio")({
 
 function Portfolio() {
   const [filter, setFilter] = useState("All");
-  const [projects, setProjects] = useState<PortfolioProject[]>(portfolioProjects as PortfolioProject[]);
   const [editingProject, setEditingProject] = useState<PortfolioProject | null>(null);
   const [isAdding, setIsAdding] = useState(false);
   const [newProject, setNewProject] = useState<PortfolioProject>(makeEmpty);
@@ -104,7 +102,23 @@ function Portfolio() {
   const [aiReviewing, setAiReviewing] = useState(false);
   const [aiSuggestions, setAiSuggestions] = useState<AISuggestion[] | null>(null);
 
+  const { data: apiPortfolio } = useMyPortfolio();
+  const createItem = useCreatePortfolioItem();
+  const updateItem = useUpdatePortfolioItem();
+  const deleteItem = useDeletePortfolioItem();
   const aiReviewMutation = useAIPortfolioReview();
+
+  const projects: PortfolioProject[] = (apiPortfolio ?? []).map((p) => ({
+    id: p._id,
+    title: p.title,
+    description: p.description,
+    image: p.image,
+    tech: p.tech,
+    category: p.category,
+    aiScore: p.aiScore ?? 80,
+    liveUrl: p.liveUrl,
+    githubUrl: p.githubUrl,
+  }));
 
   const runAIReview = async () => {
     setAiReviewing(true);
@@ -131,13 +145,14 @@ function Portfolio() {
 
   const saveEdit = () => {
     if (!editingProject) return;
-    setProjects((prev) => prev.map((p) => (p.id === editingProject.id ? editingProject : p)));
-    setEditingProject(null);
+    updateItem.mutate({ id: editingProject.id, data: editingProject }, {
+      onSuccess: () => setEditingProject(null),
+    });
   };
 
   const deleteProject = (id: string) => {
     if (editingProject?.id === id) setEditingProject(null);
-    setProjects((prev) => prev.filter((p) => p.id !== id));
+    deleteItem.mutate(id);
   };
 
   const startAdd = () => {
@@ -149,9 +164,9 @@ function Portfolio() {
 
   const saveAdd = () => {
     if (!newProject.title.trim()) return;
-    const aiScore = Math.floor(Math.random() * 12 + 82);
-    setProjects((prev) => [...prev, { ...newProject, aiScore }]);
-    setIsAdding(false);
+    createItem.mutate(newProject, {
+      onSuccess: () => setIsAdding(false),
+    });
   };
 
   return (
@@ -166,7 +181,7 @@ function Portfolio() {
               className={`rounded-xl px-3 py-1.5 text-xs font-medium transition ${
                 filter === c
                   ? "bg-gradient-primary text-white shadow-glow"
-                  : "border border-white/10 bg-white/5 text-muted-foreground hover:text-foreground"
+                  : "border border-border bg-gray-50 text-muted-foreground hover:text-foreground"
               }`}
             >
               {c}
@@ -183,7 +198,7 @@ function Portfolio() {
       </div>
 
       {/* AI Portfolio Score banner */}
-      <div className="mb-6 rounded-2xl border border-primary/25 bg-gradient-to-r from-primary/12 to-accent/8 p-4 backdrop-blur-xl">
+      <div className="mb-6 rounded-2xl border border-primary/25 bg-gradient-to-r from-primary/12 to-accent/8 p-4 ">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Sparkles className="h-5 w-5 text-accent" />
@@ -197,7 +212,7 @@ function Portfolio() {
           <div className="flex items-center gap-3">
             <div className="hidden sm:flex gap-3 text-xs">
               {[["Diversity", "A+"], ["Recency", "A"], ["Impact", "A+"]].map(([k, v]) => (
-                <div key={k} className="text-center rounded-xl border border-white/10 bg-white/5 px-3 py-2">
+                <div key={k} className="text-center rounded-xl border border-border bg-gray-50 px-3 py-2">
                   <div className="font-bold text-gradient">{v}</div>
                   <div className="text-muted-foreground">{k}</div>
                 </div>
@@ -242,7 +257,7 @@ function Portfolio() {
                         ? "border-destructive/25 bg-destructive/8"
                         : severity === "medium"
                         ? "border-amber-500/25 bg-amber-500/8"
-                        : "border-white/10 bg-white/5"
+                        : "border-border bg-gray-50"
                     }`}
                   >
                     {severity === "high" ? (
@@ -273,7 +288,7 @@ function Portfolio() {
             >
               <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {AI_SCORES.map(({ label, score, status }) => (
-                  <div key={label} className="rounded-xl border border-white/10 bg-white/5 p-3">
+                  <div key={label} className="rounded-xl border border-border bg-gray-50 p-3">
                     <div className="flex items-center justify-between mb-1.5">
                       <span className="text-xs font-medium">{label}</span>
                       <span
@@ -290,7 +305,7 @@ function Portfolio() {
                         {score}
                       </span>
                     </div>
-                    <div className="h-1.5 rounded-full bg-white/8">
+                    <div className="h-1.5 rounded-full bg-gray-50">
                       <div
                         className={`h-full rounded-full transition-all duration-700 ${
                           status === "great" || status === "good"
@@ -324,7 +339,7 @@ function Portfolio() {
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
-            className="mb-6 rounded-2xl border border-primary/30 bg-card/70 p-5 backdrop-blur-xl"
+            className="mb-6 rounded-2xl border border-primary/30 bg-card/70 p-5 "
           >
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
@@ -354,7 +369,7 @@ function Portfolio() {
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
-            className="mb-6 rounded-2xl border border-accent/30 bg-card/70 p-5 backdrop-blur-xl"
+            className="mb-6 rounded-2xl border border-accent/30 bg-card/70 p-5 "
           >
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
@@ -388,10 +403,10 @@ function Portfolio() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: i * 0.06 }}
             whileHover={{ y: -4, transition: { duration: 0.2 } }}
-            className={`group relative overflow-hidden rounded-2xl border bg-card/60 backdrop-blur-xl shadow-card transition ${
+            className={`group relative overflow-hidden rounded-2xl border bg-white  shadow-card transition ${
               editingProject?.id === proj.id
                 ? "border-accent/40 ring-1 ring-accent/20"
-                : "border-white/10 hover:border-primary/30 hover:shadow-glow"
+                : "border-border hover:border-primary/30 hover:shadow-glow"
             }`}
           >
             {/* Thumbnail */}
@@ -404,7 +419,7 @@ function Portfolio() {
               <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/30 to-transparent" />
 
               <div className="absolute top-3 left-3">
-                <span className="rounded-full bg-background/80 border border-white/15 px-2.5 py-1 text-[10px] font-semibold backdrop-blur">
+                <span className="rounded-full bg-background/80 border border-border px-2.5 py-1 text-[10px] font-semibold backdrop-blur">
                   {proj.category}
                 </span>
               </div>
@@ -420,7 +435,7 @@ function Portfolio() {
                 {proj.liveUrl && (
                   <a
                     href={proj.liveUrl}
-                    className="grid h-8 w-8 place-items-center rounded-lg bg-background/90 border border-white/15 text-foreground hover:text-primary transition backdrop-blur"
+                    className="grid h-8 w-8 place-items-center rounded-lg bg-background/90 border border-border text-foreground hover:text-primary transition backdrop-blur"
                   >
                     <ExternalLink className="h-3.5 w-3.5" />
                   </a>
@@ -428,7 +443,7 @@ function Portfolio() {
                 {proj.githubUrl && (
                   <a
                     href={proj.githubUrl}
-                    className="grid h-8 w-8 place-items-center rounded-lg bg-background/90 border border-white/15 text-foreground hover:text-primary transition backdrop-blur"
+                    className="grid h-8 w-8 place-items-center rounded-lg bg-background/90 border border-border text-foreground hover:text-primary transition backdrop-blur"
                   >
                     <Github className="h-3.5 w-3.5" />
                   </a>
@@ -477,7 +492,7 @@ function Portfolio() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             onClick={startAdd}
-            className="group rounded-2xl border-2 border-dashed border-white/15 bg-white/3 p-8 flex flex-col items-center justify-center gap-3 text-muted-foreground hover:border-primary/30 hover:text-primary transition min-h-[240px]"
+            className="group rounded-2xl border-2 border-dashed border-border bg-white/3 p-8 flex flex-col items-center justify-center gap-3 text-muted-foreground hover:border-primary/30 hover:text-primary transition min-h-[240px]"
           >
             <Plus className="h-8 w-8 opacity-40 group-hover:opacity-100 transition" />
             <div className="text-sm font-medium">Add portfolio project</div>
@@ -523,7 +538,7 @@ function ProjectForm({
           value={project.title}
           onChange={(e) => set("title", e.target.value)}
           placeholder="e.g. E-commerce Platform, AI Dashboard…"
-          className="w-full rounded-xl border border-white/12 bg-white/5 px-3 py-2.5 text-sm outline-none focus:border-primary/40 focus:ring-1 focus:ring-primary/20 placeholder:text-muted-foreground"
+          className="w-full rounded-xl border border-border bg-gray-50 px-3 py-2.5 text-sm outline-none focus:border-primary/40 focus:ring-1 focus:ring-primary/20 placeholder:text-muted-foreground"
         />
       </div>
 
@@ -535,7 +550,7 @@ function ProjectForm({
           onChange={(e) => set("description", e.target.value)}
           placeholder="Describe what you built and the measurable impact it had…"
           rows={3}
-          className="w-full rounded-xl border border-white/12 bg-white/5 px-3 py-2.5 text-sm outline-none focus:border-primary/40 focus:ring-1 focus:ring-primary/20 resize-none placeholder:text-muted-foreground"
+          className="w-full rounded-xl border border-border bg-gray-50 px-3 py-2.5 text-sm outline-none focus:border-primary/40 focus:ring-1 focus:ring-primary/20 resize-none placeholder:text-muted-foreground"
         />
       </div>
 
@@ -545,7 +560,7 @@ function ProjectForm({
         <select
           value={project.category}
           onChange={(e) => set("category", e.target.value)}
-          className="w-full rounded-xl border border-white/12 bg-[hsl(var(--card))] px-3 py-2.5 text-sm outline-none focus:border-primary/40"
+          className="w-full rounded-xl border border-border bg-[hsl(var(--card))] px-3 py-2.5 text-sm outline-none focus:border-primary/40"
         >
           {CATEGORY_OPTIONS.map((c) => (
             <option key={c} value={c}>
@@ -564,7 +579,7 @@ function ProjectForm({
           value={techInput}
           onChange={(e) => handleTech(e.target.value)}
           placeholder="React, TypeScript, Node.js…"
-          className="w-full rounded-xl border border-white/12 bg-white/5 px-3 py-2.5 text-sm outline-none focus:border-primary/40 placeholder:text-muted-foreground"
+          className="w-full rounded-xl border border-border bg-gray-50 px-3 py-2.5 text-sm outline-none focus:border-primary/40 placeholder:text-muted-foreground"
         />
         {project.tech.length > 0 && (
           <div className="mt-1.5 flex flex-wrap gap-1">
@@ -584,7 +599,7 @@ function ProjectForm({
           value={project.liveUrl ?? ""}
           onChange={(e) => set("liveUrl", e.target.value)}
           placeholder="https://…"
-          className="w-full rounded-xl border border-white/12 bg-white/5 px-3 py-2.5 text-sm outline-none focus:border-primary/40 placeholder:text-muted-foreground"
+          className="w-full rounded-xl border border-border bg-gray-50 px-3 py-2.5 text-sm outline-none focus:border-primary/40 placeholder:text-muted-foreground"
         />
       </div>
 
@@ -595,7 +610,7 @@ function ProjectForm({
           value={project.githubUrl ?? ""}
           onChange={(e) => set("githubUrl", e.target.value)}
           placeholder="https://github.com/…"
-          className="w-full rounded-xl border border-white/12 bg-white/5 px-3 py-2.5 text-sm outline-none focus:border-primary/40 placeholder:text-muted-foreground"
+          className="w-full rounded-xl border border-border bg-gray-50 px-3 py-2.5 text-sm outline-none focus:border-primary/40 placeholder:text-muted-foreground"
         />
       </div>
 
@@ -608,7 +623,7 @@ function ProjectForm({
           value={project.image}
           onChange={(e) => set("image", e.target.value)}
           placeholder="https://images.unsplash.com/…"
-          className="w-full rounded-xl border border-white/12 bg-white/5 px-3 py-2.5 text-sm outline-none focus:border-primary/40 placeholder:text-muted-foreground"
+          className="w-full rounded-xl border border-border bg-gray-50 px-3 py-2.5 text-sm outline-none focus:border-primary/40 placeholder:text-muted-foreground"
         />
       </div>
 
@@ -616,7 +631,7 @@ function ProjectForm({
       <div className="sm:col-span-2 flex justify-end gap-3 pt-1">
         <button
           onClick={onCancel}
-          className="rounded-xl border border-white/12 bg-white/5 px-4 py-2 text-sm font-medium transition hover:bg-white/10"
+          className="rounded-xl border border-border bg-gray-50 px-4 py-2 text-sm font-medium transition hover:bg-purple-50"
         >
           Cancel
         </button>

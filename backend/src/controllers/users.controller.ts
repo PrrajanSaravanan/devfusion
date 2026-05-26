@@ -81,6 +81,21 @@ export async function getUserById(req: Request, res: Response, next: NextFunctio
   }
 }
 
+export async function requestVerification(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const user = await User.findById(req.user!.id);
+    if (!user) throw new AppError(404, "User not found");
+    if (user.verificationStatus === "verified") throw new AppError(409, "Already verified");
+    if (user.verificationStatus === "pending") throw new AppError(409, "Verification already submitted and under review");
+
+    user.verificationStatus = "pending";
+    await user.save();
+    res.json({ success: true, data: { verificationStatus: "pending" } });
+  } catch (err) {
+    next(err);
+  }
+}
+
 // GET /api/freelancers — marketplace list
 export async function listFreelancers(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {

@@ -16,7 +16,8 @@ import { FloatingParticles } from "@/components/ui/FloatingParticles";
 import { AnimatedCounter } from "@/components/ui/AnimatedCounter";
 import { ProgressRing } from "@/components/ui/ProgressRing";
 import { AIBadge } from "@/components/ui/AIBadge";
-import { freelancers, pricing, testimonials, skillChallenges } from "@/data/mock";
+import { pricing, testimonials, skillChallenges } from "@/data/mock";
+import { useFreelancers } from "@/hooks/useApi";
 
 export const Route = createFileRoute("/")(({
   head: () => ({
@@ -130,11 +131,11 @@ function Hero() {
                   Hire Talent
                   <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                 </span>
-                <div className="absolute inset-0 bg-white/10 opacity-0 transition group-hover:opacity-100" />
+                <div className="absolute inset-0 bg-purple-50 opacity-0 transition group-hover:opacity-100" />
               </button>
             </Link>
             <Link to="/role">
-              <button className="group inline-flex h-12 items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-6 text-sm font-semibold backdrop-blur-sm transition hover:border-white/25 hover:bg-white/10">
+              <button className="group inline-flex h-12 items-center gap-2 rounded-xl border border-border bg-gray-50 px-6 text-sm font-semibold backdrop-blur-sm transition hover:border-purple-200 hover:bg-purple-50">
                 <Play className="h-3.5 w-3.5" />
                 Start Freelancing
               </button>
@@ -215,7 +216,7 @@ function HeroMockup() {
         initial={{ opacity: 0, y: 50, rotate: -2 }}
         animate={{ opacity: 1, y: 0, rotate: -2 }}
         transition={{ delay: 0.4, duration: 0.6, type: "spring" }}
-        className="animate-float absolute right-0 top-0 w-[320px] rounded-2xl border border-purple-500/25 bg-black/90 p-4 shadow-glow backdrop-blur-xl"
+        className="animate-float absolute right-0 top-0 w-[320px] rounded-2xl border border-purple-500/25 bg-white/95 p-4 shadow-glow "
       >
         <div className="flex items-center justify-between">
           <div className="text-xs text-muted-foreground">AI Match Found</div>
@@ -233,7 +234,7 @@ function HeroMockup() {
         </div>
         <div className="mt-3 grid grid-cols-3 gap-2 text-center text-[10px]">
           {[["Skills", "9/10"], ["Quality", "A+"], ["Speed", "Fast"]].map(([k, v]) => (
-            <div key={k} className="rounded-lg border border-white/10 bg-white/5 p-2">
+            <div key={k} className="rounded-lg border border-border bg-gray-50 p-2">
               <div className="text-muted-foreground">{k}</div>
               <div className="mt-0.5 font-bold text-foreground">{v}</div>
             </div>
@@ -246,7 +247,7 @@ function HeroMockup() {
         initial={{ opacity: 0, x: -40, y: 40 }}
         animate={{ opacity: 1, x: 0, y: 0 }}
         transition={{ delay: 0.65, duration: 0.6, type: "spring" }}
-        className="animate-float absolute left-0 top-32 w-[280px] rounded-2xl border border-purple-500/20 bg-black/90 p-4 shadow-[0_8px_40px_-8px_rgba(168,85,247,0.45)] backdrop-blur-xl"
+        className="animate-float absolute left-0 top-32 w-[280px] rounded-2xl border border-purple-500/20 bg-white/95 p-4 shadow-[0_8px_40px_-8px_rgba(168,85,247,0.45)] "
         style={{ animationDelay: "1s" }}
       >
         <div className="flex items-center gap-2 text-xs font-semibold">
@@ -260,7 +261,7 @@ function HeroMockup() {
                 <span>{k}</span>
                 <span className={`font-semibold text-${c === "green" ? "neon-green" : c === "accent" ? "accent" : "primary"}`}>{v}/100</span>
               </div>
-              <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-white/8">
+              <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-gray-50">
                 <motion.div
                   initial={{ width: 0 }}
                   animate={{ width: `${v}%` }}
@@ -282,7 +283,7 @@ function HeroMockup() {
         initial={{ opacity: 0, y: 60 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.85, duration: 0.6, type: "spring" }}
-        className="animate-float absolute bottom-8 right-4 w-[268px] rounded-2xl border border-purple-500/20 bg-black/90 p-4 shadow-[0_8px_40px_-8px_rgba(168,85,247,0.45)] backdrop-blur-xl"
+        className="animate-float absolute bottom-8 right-4 w-[268px] rounded-2xl border border-purple-500/20 bg-white/95 p-4 shadow-[0_8px_40px_-8px_rgba(168,85,247,0.45)] "
         style={{ animationDelay: "2.5s" }}
       >
         <div className="flex items-center justify-between text-xs">
@@ -314,7 +315,7 @@ function HeroMockup() {
         initial={{ opacity: 0, scale: 0.7 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ delay: 1.05, duration: 0.5, type: "spring", stiffness: 200 }}
-        className="absolute left-1/2 top-0 -translate-x-1/2 rounded-2xl border border-purple-500/25 bg-black/90 p-3 shadow-[0_8px_40px_-8px_rgba(168,85,247,0.45)] backdrop-blur-xl"
+        className="absolute left-1/2 top-0 -translate-x-1/2 rounded-2xl border border-purple-500/25 bg-white/95 p-3 shadow-[0_8px_40px_-8px_rgba(168,85,247,0.45)] "
       >
         <div className="flex items-center gap-2 text-xs text-muted-foreground mb-2">
           <Award className="h-3.5 w-3.5 text-primary" />
@@ -332,7 +333,7 @@ function HeroMockup() {
 function LogoMarquee() {
   const logos = ["Linear", "Vercel", "Notion", "Stripe", "Figma", "Cloudflare", "Anthropic", "OpenAI", "Resend", "Supabase"];
   return (
-    <section className="border-y border-white/5 bg-background/40 py-10 overflow-hidden">
+    <section className="border-y border-border bg-background/40 py-10 overflow-hidden">
       <div className="mx-auto max-w-7xl px-6">
         <div className="text-center text-[10px] uppercase tracking-[0.3em] text-muted-foreground mb-6">
           Trusted by teams shipping at
@@ -373,7 +374,7 @@ function Stats() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: i * 0.08 }}
-            className="group relative overflow-hidden rounded-2xl border border-white/10 bg-card/50 p-5 backdrop-blur-xl transition hover:border-primary/20"
+            className="group relative overflow-hidden rounded-2xl border border-border bg-white p-5  transition hover:border-primary/20"
           >
             <div className="pointer-events-none absolute -right-6 -bottom-6 h-20 w-20 rounded-full bg-primary/15 blur-2xl opacity-0 transition group-hover:opacity-100" />
             <Icon className={`h-5 w-5 ${color}`} />
@@ -400,7 +401,7 @@ function SearchBand() {
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="rounded-2xl border border-white/10 bg-card/60 p-3 shadow-glow backdrop-blur-xl"
+          className="rounded-2xl border border-border bg-white p-3 shadow-glow "
         >
           <div className="flex flex-col gap-2 sm:flex-row">
             <div className="relative flex-1">
@@ -409,7 +410,7 @@ function SearchBand() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search 'Next.js engineer', 'brand designer', 'AI consultant'…"
-                className="h-12 w-full rounded-xl border border-white/8 bg-white/5 pl-10 pr-4 text-sm text-foreground placeholder:text-muted-foreground outline-none transition focus:border-primary/40 focus:ring-1 focus:ring-primary/20"
+                className="h-12 w-full rounded-xl border border-border bg-gray-50 pl-10 pr-4 text-sm text-foreground placeholder:text-muted-foreground outline-none transition focus:border-primary/40 focus:ring-1 focus:ring-primary/20"
               />
             </div>
             <Link to="/marketplace">
@@ -425,7 +426,7 @@ function SearchBand() {
               <button
                 key={t}
                 onClick={() => setQuery(t)}
-                className="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 transition hover:border-primary/30 hover:bg-primary/10 hover:text-primary"
+                className="rounded-lg border border-border bg-gray-50 px-2.5 py-1 transition hover:border-primary/30 hover:bg-primary/10 hover:text-primary"
               >
                 {t}
               </button>
@@ -464,14 +465,14 @@ function Features() {
               viewport={{ once: true }}
               transition={{ delay: i * 0.06 }}
               whileHover={{ y: -4 }}
-              className="group relative overflow-hidden rounded-2xl border border-white/10 bg-card/60 p-6 backdrop-blur-xl transition hover:border-primary/25"
+              className="group relative overflow-hidden rounded-2xl border border-border bg-white p-6  transition hover:border-primary/25"
             >
               <div className="pointer-events-none absolute -right-10 -bottom-10 h-36 w-36 rounded-full bg-primary/15 blur-3xl opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
               <div className="flex items-start justify-between">
                 <div className={`grid h-11 w-11 place-items-center rounded-xl bg-gradient-primary text-white shadow-glow`}>
                   <Icon className="h-5 w-5" />
                 </div>
-                <span className={`rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] font-semibold text-muted-foreground`}>
+                <span className={`rounded-full border border-border bg-gray-50 px-2 py-0.5 text-[10px] font-semibold text-muted-foreground`}>
                   {tag}
                 </span>
               </div>
@@ -489,6 +490,9 @@ function Features() {
 }
 
 function FeaturedTalent() {
+  const { data: apiFreelancers } = useFreelancers({ available: true });
+  const freelancers = apiFreelancers ?? [];
+
   return (
     <section className="px-6 py-20">
       <div className="mx-auto max-w-7xl">
@@ -502,12 +506,12 @@ function FeaturedTalent() {
         </div>
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {freelancers.slice(0, 6).map((f, i) => (
-            <FreelancerCard key={f.id} f={f} index={i} />
+            <FreelancerCard key={(f as any)._id} f={f as any} index={i} />
           ))}
         </div>
         <div className="mt-8 text-center">
           <Link to="/marketplace">
-            <button className="inline-flex items-center gap-2 rounded-xl border border-white/12 bg-white/5 px-6 py-3 text-sm font-medium transition hover:border-primary/30 hover:bg-primary/10 hover:text-primary">
+            <button className="inline-flex items-center gap-2 rounded-xl border border-border bg-gray-50 px-6 py-3 text-sm font-medium transition hover:border-primary/30 hover:bg-primary/10 hover:text-primary">
               Browse 120,000+ freelancers
               <ArrowRight className="h-4 w-4" />
             </button>
@@ -533,7 +537,7 @@ function AIShowcase() {
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="rounded-3xl border border-white/10 bg-gradient-to-br from-primary/12 via-card/50 to-accent/12 p-8 shadow-glow backdrop-blur-xl sm:p-14"
+          className="rounded-3xl border border-border bg-gradient-to-br from-primary/12 via-card/50 to-accent/12 p-8 shadow-glow  sm:p-14"
         >
           <div className="grid gap-10 lg:grid-cols-2 lg:items-center">
             <div>
@@ -561,7 +565,7 @@ function AIShowcase() {
               </ul>
               <div className="mt-6 grid grid-cols-2 gap-3">
                 {features.map(({ icon: Icon, title, desc }) => (
-                  <div key={title} className="rounded-xl border border-white/10 bg-white/5 p-3">
+                  <div key={title} className="rounded-xl border border-border bg-gray-50 p-3">
                     <Icon className="h-4 w-4 text-accent mb-1.5" />
                     <div className="text-xs font-semibold">{title}</div>
                     <div className="text-[10px] text-muted-foreground">{desc}</div>
@@ -571,11 +575,11 @@ function AIShowcase() {
             </div>
 
             {/* Chat UI mockup */}
-            <div className="rounded-2xl border border-white/10 bg-card/70 p-5 backdrop-blur-xl space-y-3">
+            <div className="rounded-2xl border border-border bg-card/70 p-5  space-y-3">
               {/* User message */}
               <div>
                 <div className="text-[10px] text-muted-foreground mb-1">You</div>
-                <div className="rounded-xl rounded-tl-sm border border-white/10 bg-white/6 p-3 text-sm">
+                <div className="rounded-xl rounded-tl-sm border border-border bg-gray-50 p-3 text-sm">
                   I need a food delivery app with realtime tracking, AI-powered ETA, and driver routing.
                 </div>
               </div>
@@ -594,13 +598,13 @@ function AIShowcase() {
                       ["💰 Budget", "$22k–$35k"],
                       ["👥 Team Size", "3–4 engineers + 1 designer"],
                     ].map(([k, v]) => (
-                      <div key={k as string} className="rounded-lg bg-white/5 p-2.5">
+                      <div key={k as string} className="rounded-lg bg-gray-50 p-2.5">
                         <div className="text-[10px] font-semibold text-accent">{k}</div>
                         <div className="text-[11px] text-foreground/90 mt-0.5">{v}</div>
                       </div>
                     ))}
                   </div>
-                  <div className="rounded-lg bg-white/5 p-2.5">
+                  <div className="rounded-lg bg-gray-50 p-2.5">
                     <div className="text-[10px] font-semibold text-accent">⚡ Recommended Skills</div>
                     <div className="mt-1.5 flex flex-wrap gap-1">
                       {["React Native", "Node.js", "Maps API", "WebSockets", "Redis"].map((s) => (
@@ -642,7 +646,7 @@ function SkillVerificationDemo() {
                 { icon: "💻", title: "Live Coding Challenges", desc: "Real-world problems with instant eval" },
                 { icon: "🏆", title: "Badge Unlock Animation", desc: "Shareable proof of verified expertise" },
               ].map(({ icon, title, desc }) => (
-                <div key={title} className="flex items-start gap-3 rounded-xl border border-white/10 bg-card/50 p-3">
+                <div key={title} className="flex items-start gap-3 rounded-xl border border-border bg-white p-3">
                   <span className="text-xl">{icon}</span>
                   <div>
                     <div className="text-sm font-semibold">{title}</div>
@@ -654,13 +658,13 @@ function SkillVerificationDemo() {
           </div>
 
           {/* Interactive demo */}
-          <div className="rounded-2xl border border-white/10 bg-card/60 p-6 backdrop-blur-xl">
+          <div className="rounded-2xl border border-border bg-white p-6 ">
             <div className="flex gap-2 mb-5">
               {steps.map((s, i) => (
                 <button
                   key={s}
                   onClick={() => setStep(i)}
-                  className={`flex-1 rounded-lg py-1.5 text-xs font-medium transition ${step === i ? "bg-gradient-primary text-white shadow-glow" : "bg-white/5 text-muted-foreground hover:text-foreground"}`}
+                  className={`flex-1 rounded-lg py-1.5 text-xs font-medium transition ${step === i ? "bg-gradient-primary text-white shadow-glow" : "bg-gray-50 text-muted-foreground hover:text-foreground"}`}
                 >
                   {s}
                 </button>
@@ -670,15 +674,15 @@ function SkillVerificationDemo() {
             {step === 0 && (
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-4">
                 <div className="text-sm font-semibold">TypeScript Expert — Question 3/10</div>
-                <div className="h-1.5 rounded-full bg-white/8">
+                <div className="h-1.5 rounded-full bg-gray-50">
                   <div className="h-full w-[30%] rounded-full bg-gradient-primary" />
                 </div>
-                <div className="rounded-xl border border-white/10 bg-white/5 p-4 text-sm font-mono">
+                <div className="rounded-xl border border-border bg-gray-50 p-4 text-sm font-mono">
                   What does <span className="text-accent">infer</span> do in TypeScript conditional types?
                 </div>
                 <div className="space-y-2">
                   {["Extracts a type from a conditional branch", "Infers the return type of a function", "Creates a new generic parameter", "Narrows a union type"].map((opt, i) => (
-                    <button key={i} className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-left text-xs hover:border-primary/30 hover:bg-primary/10 transition">
+                    <button key={i} className="w-full rounded-lg border border-border bg-gray-50 px-3 py-2 text-left text-xs hover:border-primary/30 hover:bg-primary/10 transition">
                       {String.fromCharCode(65 + i)}. {opt}
                     </button>
                   ))}
@@ -694,7 +698,7 @@ function SkillVerificationDemo() {
                 </div>
                 <div className="grid grid-cols-3 gap-2">
                   {[["Correct", "7"], ["Speed", "2.1s"], ["Percentile", "Top 12%"]].map(([k, v]) => (
-                    <div key={k} className="rounded-xl bg-white/5 border border-white/10 p-2 text-center">
+                    <div key={k} className="rounded-xl bg-gray-50 border border-border p-2 text-center">
                       <div className="text-lg font-bold font-display text-gradient">{v}</div>
                       <div className="text-[10px] text-muted-foreground">{k}</div>
                     </div>
@@ -735,7 +739,7 @@ function Testimonials() {
               viewport={{ once: true }}
               transition={{ delay: i * 0.06 }}
               whileHover={{ y: -3 }}
-              className="group relative overflow-hidden rounded-2xl border border-white/10 bg-card/60 p-6 backdrop-blur-xl"
+              className="group relative overflow-hidden rounded-2xl border border-border bg-white p-6 "
             >
               <div className="pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full bg-primary/10 blur-2xl opacity-0 transition group-hover:opacity-100" />
               <div className="flex gap-0.5 text-amber-400">
@@ -775,14 +779,14 @@ function CommunityHighlights() {
         </div>
         <div className="grid gap-4 lg:grid-cols-2">
           {/* Challenge card */}
-          <div className="rounded-2xl border border-white/10 bg-card/60 p-6 backdrop-blur-xl">
+          <div className="rounded-2xl border border-border bg-white p-6 ">
             <div className="flex items-center gap-2 text-xs font-semibold text-accent mb-4">
               <Award className="h-3.5 w-3.5" />
               Active Skill Challenges
             </div>
             <div className="space-y-3">
               {skillChallenges.map((c) => (
-                <div key={c.id} className="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 p-3">
+                <div key={c.id} className="flex items-center justify-between rounded-xl border border-border bg-gray-50 p-3">
                   <div>
                     <div className="text-sm font-medium">{c.title}</div>
                     <div className="text-xs text-muted-foreground">{c.participants} participants · Ends in {c.deadline}</div>
@@ -797,7 +801,7 @@ function CommunityHighlights() {
           </div>
 
           {/* Trending posts */}
-          <div className="rounded-2xl border border-white/10 bg-card/60 p-6 backdrop-blur-xl">
+          <div className="rounded-2xl border border-border bg-white p-6 ">
             <div className="flex items-center gap-2 text-xs font-semibold text-primary mb-4">
               <TrendingUp className="h-3.5 w-3.5" />
               Trending Discussions
@@ -808,7 +812,7 @@ function CommunityHighlights() {
                 { author: "Aria Okafor", body: "Design system thread 🧵 — tokens that actually scale.", likes: 220, time: "1d" },
                 { author: "Mateo Rivera", body: "Just shipped a Next.js + Postgres template. Free. Link in comments.", likes: 84, time: "2h" },
               ].map((post) => (
-                <div key={post.author} className="rounded-xl border border-white/10 bg-white/5 p-3">
+                <div key={post.author} className="rounded-xl border border-border bg-gray-50 p-3">
                   <div className="flex items-center justify-between mb-1.5">
                     <div className="text-xs font-semibold">{post.author}</div>
                     <div className="text-[10px] text-muted-foreground">{post.time}</div>
@@ -858,10 +862,10 @@ function Pricing() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.08 }}
-              className={`relative rounded-2xl border p-6 backdrop-blur-xl transition hover:-translate-y-1 ${
+              className={`relative rounded-2xl border p-6  transition hover:-translate-y-1 ${
                 p.highlight
                   ? "border-primary/40 bg-gradient-to-b from-primary/15 to-card/60 shadow-glow"
-                  : "border-white/10 bg-card/60"
+                  : "border-border bg-white"
               }`}
             >
               {p.highlight && (
@@ -892,7 +896,7 @@ function Pricing() {
               </ul>
               <button
                 className={`mt-6 w-full rounded-xl py-2.5 text-sm font-semibold transition hover:opacity-90 ${
-                  p.highlight ? "bg-gradient-primary text-white shadow-glow" : "border border-white/12 bg-white/8 hover:bg-white/12"
+                  p.highlight ? "bg-gradient-primary text-white shadow-glow" : "border border-border bg-gray-50 hover:bg-purple-50"
                 }`}
               >
                 {p.cta}
@@ -930,14 +934,14 @@ function FAQ() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.04 }}
-              className={`rounded-2xl border transition ${open === i ? "border-primary/30 bg-primary/8" : "border-white/10 bg-card/50"}`}
+              className={`rounded-2xl border transition ${open === i ? "border-primary/30 bg-primary/8" : "border-border bg-white"}`}
             >
               <button
                 className="flex w-full items-center justify-between p-5 text-left"
                 onClick={() => setOpen(open === i ? null : i)}
               >
                 <span className="font-medium text-sm pr-4">{item.q}</span>
-                <div className={`shrink-0 rounded-full p-0.5 transition ${open === i ? "bg-primary text-white" : "bg-white/8 text-muted-foreground"}`}>
+                <div className={`shrink-0 rounded-full p-0.5 transition ${open === i ? "bg-primary text-white" : "bg-gray-50 text-muted-foreground"}`}>
                   {open === i ? <Minus className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
                 </div>
               </button>
@@ -960,7 +964,7 @@ function FAQ() {
 function CTA() {
   return (
     <section className="px-6 py-24">
-      <div className="relative mx-auto max-w-5xl overflow-hidden rounded-3xl border border-white/10 bg-card/50 p-12 text-center shadow-glow backdrop-blur-xl">
+      <div className="relative mx-auto max-w-5xl overflow-hidden rounded-3xl border border-border bg-white p-12 text-center shadow-glow ">
         <div className="absolute inset-0 -z-10 bg-hero-radial opacity-80" />
         <div className="absolute inset-0 -z-10 bg-grid opacity-15" />
         <FloatingParticles count={25} className="opacity-40" />
@@ -988,7 +992,7 @@ function CTA() {
               </button>
             </Link>
             <Link to="/marketplace">
-              <button className="inline-flex h-12 items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-8 text-sm font-semibold transition hover:border-white/25 hover:bg-white/10">
+              <button className="inline-flex h-12 items-center gap-2 rounded-xl border border-border bg-gray-50 px-8 text-sm font-semibold transition hover:border-purple-200 hover:bg-purple-50">
                 Explore marketplace
                 <ArrowRight className="h-4 w-4" />
               </button>

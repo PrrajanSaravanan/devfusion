@@ -22,6 +22,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard.index'
 import { Route as ClientIndexRouteImport } from './routes/client.index'
 import { Route as WorkspaceIdRouteImport } from './routes/workspace.$id'
+import { Route as ProfileIdRouteImport } from './routes/profile.$id'
 import { Route as DashboardSkillsRouteImport } from './routes/dashboard.skills'
 import { Route as DashboardSettingsRouteImport } from './routes/dashboard.settings'
 import { Route as DashboardProposalsRouteImport } from './routes/dashboard.proposals'
@@ -99,6 +100,11 @@ const ClientIndexRoute = ClientIndexRouteImport.update({
 const WorkspaceIdRoute = WorkspaceIdRouteImport.update({
   id: '/workspace/$id',
   path: '/workspace/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfileIdRoute = ProfileIdRouteImport.update({
+  id: '/profile/$id',
+  path: '/profile/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardSkillsRoute = DashboardSkillsRouteImport.update({
@@ -191,6 +197,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/proposals': typeof DashboardProposalsRoute
   '/dashboard/settings': typeof DashboardSettingsRoute
   '/dashboard/skills': typeof DashboardSkillsRoute
+  '/profile/$id': typeof ProfileIdRoute
   '/workspace/$id': typeof WorkspaceIdRoute
   '/client/': typeof ClientIndexRoute
   '/dashboard/': typeof DashboardIndexRoute
@@ -217,6 +224,7 @@ export interface FileRoutesByTo {
   '/dashboard/proposals': typeof DashboardProposalsRoute
   '/dashboard/settings': typeof DashboardSettingsRoute
   '/dashboard/skills': typeof DashboardSkillsRoute
+  '/profile/$id': typeof ProfileIdRoute
   '/workspace/$id': typeof WorkspaceIdRoute
   '/client': typeof ClientIndexRoute
   '/dashboard': typeof DashboardIndexRoute
@@ -246,6 +254,7 @@ export interface FileRoutesById {
   '/dashboard/proposals': typeof DashboardProposalsRoute
   '/dashboard/settings': typeof DashboardSettingsRoute
   '/dashboard/skills': typeof DashboardSkillsRoute
+  '/profile/$id': typeof ProfileIdRoute
   '/workspace/$id': typeof WorkspaceIdRoute
   '/client/': typeof ClientIndexRoute
   '/dashboard/': typeof DashboardIndexRoute
@@ -276,6 +285,7 @@ export interface FileRouteTypes {
     | '/dashboard/proposals'
     | '/dashboard/settings'
     | '/dashboard/skills'
+    | '/profile/$id'
     | '/workspace/$id'
     | '/client/'
     | '/dashboard/'
@@ -302,6 +312,7 @@ export interface FileRouteTypes {
     | '/dashboard/proposals'
     | '/dashboard/settings'
     | '/dashboard/skills'
+    | '/profile/$id'
     | '/workspace/$id'
     | '/client'
     | '/dashboard'
@@ -330,6 +341,7 @@ export interface FileRouteTypes {
     | '/dashboard/proposals'
     | '/dashboard/settings'
     | '/dashboard/skills'
+    | '/profile/$id'
     | '/workspace/$id'
     | '/client/'
     | '/dashboard/'
@@ -346,6 +358,7 @@ export interface RootRouteChildren {
   MarketplaceRoute: typeof MarketplaceRoute
   RegisterRoute: typeof RegisterRoute
   RoleRoute: typeof RoleRoute
+  ProfileIdRoute: typeof ProfileIdRoute
   WorkspaceIdRoute: typeof WorkspaceIdRoute
 }
 
@@ -440,6 +453,13 @@ declare module '@tanstack/react-router' {
       path: '/workspace/$id'
       fullPath: '/workspace/$id'
       preLoaderRoute: typeof WorkspaceIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profile/$id': {
+      id: '/profile/$id'
+      path: '/profile/$id'
+      fullPath: '/profile/$id'
+      preLoaderRoute: typeof ProfileIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dashboard/skills': {
@@ -596,6 +616,7 @@ const rootRouteChildren: RootRouteChildren = {
   MarketplaceRoute: MarketplaceRoute,
   RegisterRoute: RegisterRoute,
   RoleRoute: RoleRoute,
+  ProfileIdRoute: ProfileIdRoute,
   WorkspaceIdRoute: WorkspaceIdRoute,
 }
 export const routeTree = rootRouteImport

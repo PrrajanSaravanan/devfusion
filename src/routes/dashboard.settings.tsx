@@ -1,11 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { motion, AnimatePresence } from "framer-motion";
 import { DashboardShell } from "@/components/DashboardShell";
-import { User, Lock, Bell, CreditCard, Camera, Save, Code, Plus, X, Check, ShieldCheck, Clock, Play } from "lucide-react";
+import { User, Lock, Bell, CreditCard, Camera, Save, Code, Plus, X, Check, ShieldCheck, Clock, Play, Fingerprint, Upload, AlertCircle } from "lucide-react";
 import { useState } from "react";
-import { skills as mockSkills } from "@/data/mock";
 import { AIBadge } from "@/components/ui/AIBadge";
 import { ProgressRing } from "@/components/ui/ProgressRing";
+import { useRequestVerification, useUpdateProfile, useMySkills, useAddSkill, useDeleteSkill, useVerifySkill } from "@/hooks/useApi";
+import { useAuth } from "@/store/auth";
 import {
   Dialog,
   DialogContent,
@@ -101,7 +102,7 @@ function getQuestions(skillName: string): QuizQuestion[] {
 function Toggle({ label, defaultOn = false }: { label: string; defaultOn?: boolean }) {
   const [on, setOn] = useState(defaultOn);
   return (
-    <div className="flex items-center justify-between py-3 border-b border-white/5 last:border-0">
+    <div className="flex items-center justify-between py-3 border-b border-border last:border-0">
       <span className="text-sm">{label}</span>
       <button
         onClick={() => setOn((v) => !v)}
@@ -174,7 +175,7 @@ function SkillQuizDialog({
 
   return (
     <Dialog open={open} onOpenChange={(v) => { if (!v) handleClose(); }}>
-      <DialogContent className="max-w-lg bg-card border border-white/10 backdrop-blur-xl">
+      <DialogContent className="max-w-lg bg-card border border-border ">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <ShieldCheck className="h-5 w-5 text-primary" />
@@ -189,7 +190,7 @@ function SkillQuizDialog({
               <span>Question {step + 1} of {total}</span>
               <span>{Math.round(((step) / total) * 100)}% complete</span>
             </div>
-            <div className="h-1.5 rounded-full bg-white/8">
+            <div className="h-1.5 rounded-full bg-gray-50">
               <motion.div
                 className="h-full rounded-full bg-gradient-primary"
                 animate={{ width: `${((step + 1) / total) * 100}%` }}
@@ -198,7 +199,7 @@ function SkillQuizDialog({
             </div>
 
             {/* Question */}
-            <div className="rounded-xl border border-white/10 bg-white/5 p-4 text-sm font-medium">
+            <div className="rounded-xl border border-border bg-gray-50 p-4 text-sm font-medium">
               {questions[step].q}
             </div>
 
@@ -219,7 +220,7 @@ function SkillQuizDialog({
                         ? "border-neon-green/40 bg-neon-green/10 text-neon-green"
                         : showFeedback && isSelected && !isCorrectOpt
                         ? "border-destructive/40 bg-destructive/10 text-destructive"
-                        : "border-white/10 bg-white/5 hover:border-primary/30 hover:bg-primary/10"
+                        : "border-border bg-gray-50 hover:border-primary/30 hover:bg-primary/10"
                     }`}
                   >
                     <span>
@@ -255,11 +256,11 @@ function SkillQuizDialog({
             </div>
 
             <div className="grid grid-cols-2 gap-2 text-xs">
-              <div className="rounded-xl border border-white/10 bg-white/5 p-3 text-center">
+              <div className="rounded-xl border border-border bg-gray-50 p-3 text-center">
                 <div className="text-lg font-bold text-gradient">{correctCount}/{total}</div>
                 <div className="text-muted-foreground">Correct</div>
               </div>
-              <div className="rounded-xl border border-white/10 bg-white/5 p-3 text-center">
+              <div className="rounded-xl border border-border bg-gray-50 p-3 text-center">
                 <div className={`text-lg font-bold ${passed ? "text-neon-green" : "text-destructive"}`}>
                   {passed ? "PASS" : "FAIL"}
                 </div>
@@ -286,7 +287,7 @@ function SkillQuizDialog({
               {!passed && (
                 <button
                   onClick={() => { reset(); }}
-                  className="flex-1 rounded-xl border border-white/12 bg-white/5 py-2.5 text-sm font-medium hover:bg-white/10 transition"
+                  className="flex-1 rounded-xl border border-border bg-gray-50 py-2.5 text-sm font-medium hover:bg-purple-50 transition"
                 >
                   Try Again
                 </button>
@@ -308,60 +309,59 @@ function SkillQuizDialog({
 // ── Skills tab content ────────────────────────────────────────────────────────
 
 function SkillsTab() {
-  const [localSkills, setLocalSkills] = useState<Skill[]>(mockSkills as Skill[]);
   const [showAddForm, setShowAddForm] = useState(false);
   const [newSkillName, setNewSkillName] = useState("");
   const [newSkillLevel, setNewSkillLevel] = useState("Intermediate");
   const [quizOpen, setQuizOpen] = useState(false);
   const [quizSkill, setQuizSkill] = useState("");
+  const [pendingSkillId, setPendingSkillId] = useState<string | null>(null);
 
-  const verified = localSkills.filter((s) => s.verified);
-  const unverified = localSkills.filter((s) => !s.verified);
+  const { data: apiSkills } = useMySkills();
+  const addSkillMutation = useAddSkill();
+  const deleteSkillMutation = useDeleteSkill();
+  const verifySkillMutation = useVerifySkill();
+
+  const localSkills: Skill[] = (apiSkills ?? []).map((s) => ({
+    name: s.name,
+    level: s.level,
+    verified: s.verified,
+    verifiedDate: s.verifiedDate,
+    score: s.score ?? null,
+  }));
+
+  const verified = (apiSkills ?? []).filter((s) => s.verified);
+  const unverified = (apiSkills ?? []).filter((s) => !s.verified);
 
   const handleAddSkill = () => {
     if (!newSkillName.trim()) return;
-    const exists = localSkills.some((s) => s.name.toLowerCase() === newSkillName.trim().toLowerCase());
-    if (exists) return;
-    setQuizSkill(newSkillName.trim());
-    setShowAddForm(false);
-    setQuizOpen(true);
+    addSkillMutation.mutate({ name: newSkillName.trim(), level: newSkillLevel }, {
+      onSuccess: (skills) => {
+        const added = skills?.find((s: any) => s.name.toLowerCase() === newSkillName.trim().toLowerCase());
+        if (added) setPendingSkillId(added._id);
+        setQuizSkill(newSkillName.trim());
+        setShowAddForm(false);
+        setQuizOpen(true);
+      },
+    });
   };
 
-  const handleVerifyExisting = (name: string) => {
+  const handleVerifyExisting = (id: string, name: string) => {
+    setPendingSkillId(id);
     setQuizSkill(name);
     setQuizOpen(true);
   };
 
   const handleQuizPassed = (score: number) => {
-    const today = new Date().toISOString().split("T")[0];
-    setLocalSkills((prev) => {
-      const existing = prev.find((s) => s.name.toLowerCase() === quizSkill.toLowerCase());
-      if (existing) {
-        return prev.map((s) =>
-          s.name.toLowerCase() === quizSkill.toLowerCase()
-            ? { ...s, verified: true, verifiedDate: today, score }
-            : s
-        );
-      }
-      return [
-        ...prev,
-        { name: quizSkill, level: newSkillLevel, verified: true, verifiedDate: today, score },
-      ];
-    });
+    if (pendingSkillId) {
+      verifySkillMutation.mutate({ skillId: pendingSkillId, score });
+    }
     setNewSkillName("");
   };
 
   const handleQuizClose = () => {
     setQuizOpen(false);
-    // If skill wasn't already in list and quiz wasn't passed, add as unverified
-    setLocalSkills((prev) => {
-      const exists = prev.some((s) => s.name.toLowerCase() === quizSkill.toLowerCase());
-      if (!exists) {
-        return [...prev, { name: quizSkill, level: newSkillLevel, verified: false, score: null }];
-      }
-      return prev;
-    });
     setNewSkillName("");
+    setPendingSkillId(null);
   };
 
   return (
@@ -407,12 +407,12 @@ function SkillsTab() {
                 onChange={(e) => setNewSkillName(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleAddSkill()}
                 placeholder="e.g. TypeScript, React, Python…"
-                className="rounded-xl border border-white/12 bg-white/5 px-3 py-2 text-sm outline-none focus:border-primary/40 focus:ring-1 focus:ring-primary/20 placeholder:text-muted-foreground"
+                className="rounded-xl border border-border bg-gray-50 px-3 py-2 text-sm outline-none focus:border-primary/40 focus:ring-1 focus:ring-primary/20 placeholder:text-muted-foreground"
               />
               <select
                 value={newSkillLevel}
                 onChange={(e) => setNewSkillLevel(e.target.value)}
-                className="rounded-xl border border-white/12 bg-[hsl(var(--card))] px-3 py-2 text-sm outline-none focus:border-primary/40"
+                className="rounded-xl border border-border bg-[hsl(var(--card))] px-3 py-2 text-sm outline-none focus:border-primary/40"
               >
                 {["Beginner", "Intermediate", "Advanced", "Expert"].map((l) => (
                   <option key={l} value={l}>
@@ -438,7 +438,7 @@ function SkillsTab() {
 
       {/* Verified skills */}
       {verified.length > 0 && (
-        <div className="rounded-2xl border border-white/10 bg-card/40 p-4">
+        <div className="rounded-2xl border border-border bg-white p-4">
           <div className="flex items-center gap-2 mb-3">
             <ShieldCheck className="h-4 w-4 text-neon-green" />
             <span className="text-sm font-semibold">Verified ({verified.length})</span>
@@ -446,7 +446,7 @@ function SkillsTab() {
           <div className="grid gap-3 sm:grid-cols-2">
             {verified.map((s, i) => (
               <motion.div
-                key={s.name}
+                key={s._id}
                 initial={{ opacity: 0, x: -8 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: i * 0.05 }}
@@ -470,7 +470,7 @@ function SkillsTab() {
 
       {/* Unverified skills */}
       {unverified.length > 0 && (
-        <div className="rounded-2xl border border-white/10 bg-card/40 p-4">
+        <div className="rounded-2xl border border-border bg-white p-4">
           <div className="flex items-center gap-2 mb-3">
             <Clock className="h-4 w-4 text-amber-400" />
             <span className="text-sm font-semibold">Unverified — take a test to earn your badge</span>
@@ -478,19 +478,27 @@ function SkillsTab() {
           <div className="grid gap-3 sm:grid-cols-2">
             {unverified.map((s) => (
               <div
-                key={s.name}
-                className="flex items-center justify-between rounded-xl border border-white/10 bg-white/4 p-3"
+                key={s._id}
+                className="flex items-center justify-between rounded-xl border border-border bg-gray-50 p-3"
               >
                 <div>
                   <div className="text-sm font-medium">{s.name}</div>
                   <div className="text-[10px] text-muted-foreground">{s.level}</div>
                 </div>
-                <button
-                  onClick={() => handleVerifyExisting(s.name)}
-                  className="flex items-center gap-1.5 rounded-lg bg-primary/15 border border-primary/30 px-3 py-1.5 text-[11px] font-semibold text-primary hover:bg-primary/25 transition"
-                >
-                  <Play className="h-3 w-3" /> Verify
-                </button>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    onClick={() => handleVerifyExisting(s._id, s.name)}
+                    className="flex items-center gap-1.5 rounded-lg bg-primary/15 border border-primary/30 px-3 py-1.5 text-[11px] font-semibold text-primary hover:bg-primary/25 transition"
+                  >
+                    <Play className="h-3 w-3" /> Verify
+                  </button>
+                  <button
+                    onClick={() => deleteSkillMutation.mutate(s._id)}
+                    className="rounded-lg border border-border p-1.5 text-muted-foreground hover:text-destructive transition"
+                  >
+                    <X className="h-3 w-3" />
+                  </button>
+                </div>
               </div>
             ))}
           </div>
@@ -513,6 +521,7 @@ function SkillsTab() {
 const TABS = [
   { id: "profile", label: "Profile", icon: User },
   { id: "skills", label: "Skills", icon: Code },
+  { id: "verification", label: "Verification", icon: Fingerprint },
   { id: "security", label: "Security", icon: Lock },
   { id: "notifications", label: "Notifications", icon: Bell },
   { id: "billing", label: "Billing", icon: CreditCard },
@@ -522,6 +531,367 @@ export const Route = createFileRoute("/dashboard/settings")({
   head: () => ({ meta: [{ title: "Settings — TalentStage" }] }),
   component: Settings,
 });
+
+function VerificationTab() {
+  const requestVerify = useRequestVerification();
+  const [localStatus, setLocalStatus] = useState<"none" | "pending" | "verified" | "rejected">("none");
+  const [step, setStep] = useState(0);
+  const [frontUploaded, setFrontUploaded] = useState(false);
+  const [backUploaded, setBackUploaded] = useState(false);
+  const [selfieUploaded, setSelfieUploaded] = useState(false);
+
+  const STEPS = [
+    { label: "Upload ID front", done: frontUploaded },
+    { label: "Upload ID back", done: backUploaded },
+    { label: "Take a selfie", done: selfieUploaded },
+  ];
+
+  const canSubmit = frontUploaded && backUploaded && selfieUploaded;
+
+  const handleSubmit = async () => {
+    try {
+      await requestVerify.mutateAsync();
+      setLocalStatus("pending");
+    } catch {
+      // already pending or verified — still show pending state for demo
+      setLocalStatus("pending");
+    }
+  };
+
+  if (localStatus === "pending") {
+    return (
+      <div className="space-y-5">
+        <div className="flex items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-5">
+          <Clock className="h-6 w-6 shrink-0 text-amber-500" />
+          <div>
+            <div className="font-semibold text-amber-800">Verification Under Review</div>
+            <div className="text-sm text-amber-700 mt-0.5">
+              Our team is reviewing your documents. This usually takes 1–2 business days.
+            </div>
+          </div>
+        </div>
+        <div className="rounded-2xl border border-border bg-white p-5 space-y-3">
+          <h3 className="text-sm font-semibold">What happens next?</h3>
+          {[
+            { step: "1", text: "Our AI pre-screens your documents for clarity and authenticity" },
+            { step: "2", text: "A human reviewer confirms the match between your ID and selfie" },
+            { step: "3", text: "You'll receive an email when verification is complete" },
+          ].map(({ step: s, text }) => (
+            <div key={s} className="flex items-start gap-3 text-sm text-muted-foreground">
+              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary">
+                {s}
+              </span>
+              {text}
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (localStatus === "verified") {
+    return (
+      <div className="flex flex-col items-center gap-4 py-8 text-center">
+        <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-green-100">
+          <ShieldCheck className="h-8 w-8 text-green-600" />
+        </div>
+        <div>
+          <div className="text-lg font-bold">Identity Verified</div>
+          <div className="text-sm text-muted-foreground mt-0.5">
+            Your profile now shows a verified badge, boosting client trust.
+          </div>
+        </div>
+        <div className="rounded-xl border border-green-200 bg-green-50 px-5 py-3 text-sm font-semibold text-green-700">
+          ✓ TalentStage Verified Member
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex items-center gap-3 rounded-2xl border border-primary/20 bg-primary/6 p-4">
+        <Fingerprint className="h-6 w-6 shrink-0 text-primary" />
+        <div>
+          <div className="font-semibold text-sm">Identity Verification</div>
+          <div className="text-xs text-muted-foreground mt-0.5">
+            Verified profiles get 3× more views and unlock priority placement in search results.
+          </div>
+        </div>
+      </div>
+
+      {/* Benefits */}
+      <div className="grid grid-cols-3 gap-3">
+        {[
+          { label: "3× more views", icon: "👁" },
+          { label: "Trust badge on profile", icon: "🛡" },
+          { label: "Priority search ranking", icon: "🚀" },
+        ].map(({ label, icon }) => (
+          <div key={label} className="rounded-xl border border-border bg-gray-50 p-3 text-center">
+            <div className="text-2xl mb-1">{icon}</div>
+            <div className="text-xs font-medium">{label}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* Steps */}
+      <div>
+        <div className="mb-3 text-sm font-semibold">Upload documents</div>
+        <div className="space-y-3">
+          {/* Front */}
+          <UploadStep
+            label="Government ID — Front"
+            hint="Passport, driver's licence, or national ID"
+            done={frontUploaded}
+            active={step === 0}
+            onClick={() => setStep(0)}
+            onUpload={() => { setFrontUploaded(true); setStep(1); }}
+          />
+          {/* Back */}
+          <UploadStep
+            label="Government ID — Back"
+            hint="Required for driver's licence and national IDs"
+            done={backUploaded}
+            active={step === 1}
+            onClick={() => setStep(1)}
+            onUpload={() => { setBackUploaded(true); setStep(2); }}
+          />
+          {/* Selfie */}
+          <UploadStep
+            label="Selfie with ID"
+            hint="Hold your ID next to your face in a well-lit area"
+            done={selfieUploaded}
+            active={step === 2}
+            onClick={() => setStep(2)}
+            onUpload={() => setSelfieUploaded(true)}
+          />
+        </div>
+      </div>
+
+      {!canSubmit && (
+        <div className="flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-700">
+          <AlertCircle className="h-4 w-4 shrink-0" />
+          Complete all three uploads before submitting.
+        </div>
+      )}
+
+      <button
+        disabled={!canSubmit || requestVerify.isPending}
+        onClick={handleSubmit}
+        className="inline-flex items-center gap-2 rounded-xl bg-gradient-primary px-6 py-2.5 text-sm font-semibold text-white shadow-glow hover:opacity-90 transition disabled:opacity-40 disabled:cursor-not-allowed"
+      >
+        <ShieldCheck className="h-4 w-4" />
+        {requestVerify.isPending ? "Submitting…" : "Submit for Verification"}
+      </button>
+    </div>
+  );
+}
+
+function UploadStep({
+  label, hint, done, active, onClick, onUpload,
+}: {
+  label: string;
+  hint: string;
+  done: boolean;
+  active: boolean;
+  onClick: () => void;
+  onUpload: () => void;
+}) {
+  return (
+    <div
+      className={`rounded-xl border p-4 transition-all ${
+        done
+          ? "border-green-200 bg-green-50"
+          : active
+          ? "border-primary/30 bg-primary/6"
+          : "border-border bg-white cursor-pointer hover:border-purple-200 hover:bg-gray-50"
+      }`}
+      onClick={!done ? onClick : undefined}
+    >
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <div className={`flex h-8 w-8 items-center justify-center rounded-lg ${done ? "bg-green-100" : "bg-gray-100"}`}>
+            {done ? (
+              <Check className="h-4 w-4 text-green-600" />
+            ) : (
+              <Upload className="h-4 w-4 text-muted-foreground" />
+            )}
+          </div>
+          <div>
+            <div className="text-sm font-medium">{label}</div>
+            <div className="text-xs text-muted-foreground">{hint}</div>
+          </div>
+        </div>
+        {done ? (
+          <span className="rounded-full border border-green-200 bg-green-50 px-2 py-0.5 text-[10px] font-semibold text-green-700">
+            Uploaded
+          </span>
+        ) : active ? (
+          <button
+            onClick={(e) => { e.stopPropagation(); onUpload(); }}
+            className="rounded-lg bg-gradient-primary px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90 transition"
+          >
+            Simulate Upload
+          </button>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+function ProfileTab() {
+  const user = useAuth((s) => s.user);
+  const hydrate = useAuth((s) => s.hydrate);
+  const updateProfile = useUpdateProfile();
+
+  const [name, setName] = useState(user?.name ?? "");
+  const [title, setTitle] = useState(user?.title ?? "");
+  const [location, setLocation] = useState(user?.location ?? "");
+  const [hourlyRate, setHourlyRate] = useState(String(user?.hourlyRate ?? ""));
+  const [bio, setBio] = useState(user?.bio ?? "");
+  const [available, setAvailable] = useState(user?.available ?? true);
+  const [saved, setSaved] = useState(false);
+
+  const initials = (user?.name ?? "?")
+    .split(" ")
+    .map((w) => w[0])
+    .join("")
+    .toUpperCase()
+    .slice(0, 2);
+
+  const handleSave = () => {
+    updateProfile.mutate(
+      {
+        name: name || undefined,
+        title: title || undefined,
+        location: location || undefined,
+        hourlyRate: hourlyRate ? Number(hourlyRate) : undefined,
+        bio: bio || undefined,
+        available,
+      },
+      {
+        onSuccess: async () => {
+          await hydrate();
+          setSaved(true);
+          setTimeout(() => setSaved(false), 3000);
+        },
+      }
+    );
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Avatar */}
+      <div className="flex items-center gap-4">
+        <div className="relative">
+          <div className="h-16 w-16 rounded-2xl bg-gradient-primary flex items-center justify-center text-lg font-bold text-white">
+            {initials}
+          </div>
+          <button className="absolute -bottom-1 -right-1 rounded-full bg-card border border-border p-1.5">
+            <Camera className="h-3 w-3 text-muted-foreground" />
+          </button>
+        </div>
+        <div>
+          <div className="text-sm font-semibold">{user?.name ?? "—"}</div>
+          <div className="text-xs text-muted-foreground">
+            {user?.title ?? "Freelancer"}{user?.location ? ` · ${user.location}` : ""}
+          </div>
+          <button className="mt-1 text-xs text-primary hover:underline">Upload new photo</button>
+        </div>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label className="block text-xs font-medium mb-1.5 text-muted-foreground">Full name</label>
+          <input
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            className="w-full rounded-xl border border-border bg-gray-50 px-3 py-2 text-sm outline-none focus:border-primary/40 focus:ring-1 focus:ring-primary/20"
+          />
+        </div>
+        <div>
+          <label className="block text-xs font-medium mb-1.5 text-muted-foreground">Email</label>
+          <input
+            value={user?.email ?? ""}
+            readOnly
+            className="w-full rounded-xl border border-border bg-gray-50 px-3 py-2 text-sm outline-none opacity-60 cursor-not-allowed"
+          />
+        </div>
+        <div>
+          <label className="block text-xs font-medium mb-1.5 text-muted-foreground">Title</label>
+          <input
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="e.g. Full-Stack Engineer"
+            className="w-full rounded-xl border border-border bg-gray-50 px-3 py-2 text-sm outline-none focus:border-primary/40 focus:ring-1 focus:ring-primary/20"
+          />
+        </div>
+        <div>
+          <label className="block text-xs font-medium mb-1.5 text-muted-foreground">Location</label>
+          <input
+            value={location}
+            onChange={(e) => setLocation(e.target.value)}
+            placeholder="e.g. San Francisco, CA"
+            className="w-full rounded-xl border border-border bg-gray-50 px-3 py-2 text-sm outline-none focus:border-primary/40 focus:ring-1 focus:ring-primary/20"
+          />
+        </div>
+        <div>
+          <label className="block text-xs font-medium mb-1.5 text-muted-foreground">Hourly Rate ($)</label>
+          <input
+            value={hourlyRate}
+            onChange={(e) => setHourlyRate(e.target.value)}
+            type="number"
+            min={0}
+            placeholder="e.g. 120"
+            className="w-full rounded-xl border border-border bg-gray-50 px-3 py-2 text-sm outline-none focus:border-primary/40 focus:ring-1 focus:ring-primary/20"
+          />
+        </div>
+      </div>
+
+      <div>
+        <label className="block text-xs font-medium mb-1.5 text-muted-foreground">Bio</label>
+        <textarea
+          rows={3}
+          value={bio}
+          onChange={(e) => setBio(e.target.value)}
+          placeholder="Tell clients about yourself…"
+          className="w-full rounded-xl border border-border bg-gray-50 px-3 py-2 text-sm outline-none focus:border-primary/40 focus:ring-1 focus:ring-primary/20 resize-none"
+        />
+      </div>
+
+      {/* Availability toggle */}
+      <div className="flex items-center justify-between rounded-xl border border-border bg-gray-50 p-3">
+        <div>
+          <div className="text-sm font-medium">Available for hire</div>
+          <div className="text-xs text-muted-foreground">Clients can see you in search results</div>
+        </div>
+        <button
+          onClick={() => setAvailable((v) => !v)}
+          className={`relative h-5 w-9 rounded-full transition-colors ${available ? "bg-gradient-primary" : "bg-white/15 border border-border"}`}
+        >
+          <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform ${available ? "left-4.5 translate-x-0.5" : "left-0.5"}`} />
+        </button>
+      </div>
+
+      {saved && (
+        <div className="rounded-xl border border-neon-green/30 bg-neon-green/10 px-4 py-2.5 text-sm font-medium text-neon-green flex items-center gap-2">
+          <Check className="h-4 w-4" />
+          Profile saved successfully!
+        </div>
+      )}
+
+      <button
+        onClick={handleSave}
+        disabled={updateProfile.isPending}
+        className="inline-flex items-center gap-2 rounded-xl bg-gradient-primary px-5 py-2.5 text-sm font-semibold text-white shadow-glow hover:opacity-90 transition disabled:opacity-60"
+      >
+        <Save className="h-4 w-4" />
+        {updateProfile.isPending ? "Saving…" : "Save changes"}
+      </button>
+    </div>
+  );
+}
 
 function Settings() {
   const [tab, setTab] = useState("profile");
@@ -538,7 +908,7 @@ function Settings() {
               className={`w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-left transition ${
                 tab === id
                   ? "bg-primary/12 border border-primary/25 text-primary"
-                  : "text-muted-foreground hover:bg-white/5 hover:text-foreground"
+                  : "text-muted-foreground hover:bg-gray-50 hover:text-foreground"
               }`}
             >
               <Icon className="h-4 w-4" />
@@ -553,74 +923,13 @@ function Settings() {
           initial={{ opacity: 0, x: 10 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.25 }}
-          className="rounded-2xl border border-white/10 bg-card/60 p-6 backdrop-blur-xl"
+          className="rounded-2xl border border-border bg-white p-6 "
         >
-          {tab === "profile" && (
-            <div className="space-y-6">
-              {/* Avatar */}
-              <div className="flex items-center gap-4">
-                <div className="relative">
-                  <div className="h-16 w-16 rounded-2xl bg-gradient-primary flex items-center justify-center text-lg font-bold text-white">
-                    AK
-                  </div>
-                  <button className="absolute -bottom-1 -right-1 rounded-full bg-card border border-white/15 p-1.5">
-                    <Camera className="h-3 w-3 text-muted-foreground" />
-                  </button>
-                </div>
-                <div>
-                  <div className="text-sm font-semibold">Alex Kim</div>
-                  <div className="text-xs text-muted-foreground">Full-Stack Engineer · San Francisco, CA</div>
-                  <button className="mt-1 text-xs text-primary hover:underline">Upload new photo</button>
-                </div>
-              </div>
-
-              <div className="grid gap-4 sm:grid-cols-2">
-                {[
-                  { label: "Full name", value: "Alex Kim" },
-                  { label: "Username", value: "alexkim_dev" },
-                  { label: "Email", value: "alex@example.com" },
-                  { label: "Phone", value: "+1 (555) 000-0000" },
-                  { label: "Location", value: "San Francisco, CA" },
-                  { label: "Hourly Rate", value: "$120/hr" },
-                  { label: "Website", value: "alexkim.dev" },
-                  { label: "LinkedIn", value: "linkedin.com/in/alexkim" },
-                ].map(({ label, value }) => (
-                  <div key={label}>
-                    <label className="block text-xs font-medium mb-1.5 text-muted-foreground">{label}</label>
-                    <input
-                      defaultValue={value}
-                      className="w-full rounded-xl border border-white/12 bg-white/5 px-3 py-2 text-sm outline-none focus:border-primary/40 focus:ring-1 focus:ring-primary/20"
-                    />
-                  </div>
-                ))}
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium mb-1.5 text-muted-foreground">Bio</label>
-                <textarea
-                  rows={3}
-                  defaultValue="Full-stack engineer specializing in SaaS products with React, TypeScript, and Node.js. 8+ years shipping production apps."
-                  className="w-full rounded-xl border border-white/12 bg-white/5 px-3 py-2 text-sm outline-none focus:border-primary/40 focus:ring-1 focus:ring-primary/20 resize-none"
-                />
-              </div>
-
-              {/* Availability toggle */}
-              <div className="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 p-3">
-                <div>
-                  <div className="text-sm font-medium">Available for hire</div>
-                  <div className="text-xs text-muted-foreground">Clients can see you in search results</div>
-                </div>
-                <Toggle label="" defaultOn />
-              </div>
-
-              <button className="inline-flex items-center gap-2 rounded-xl bg-gradient-primary px-5 py-2.5 text-sm font-semibold text-white shadow-glow hover:opacity-90 transition">
-                <Save className="h-4 w-4" />
-                Save changes
-              </button>
-            </div>
-          )}
+          {tab === "profile" && <ProfileTab />}
 
           {tab === "skills" && <SkillsTab />}
+
+          {tab === "verification" && <VerificationTab />}
 
           {tab === "security" && (
             <div className="space-y-6">
@@ -632,7 +941,7 @@ function Settings() {
                     <input
                       type="password"
                       placeholder="••••••••"
-                      className="w-full rounded-xl border border-white/12 bg-white/5 px-3 py-2 text-sm outline-none focus:border-primary/40"
+                      className="w-full rounded-xl border border-border bg-gray-50 px-3 py-2 text-sm outline-none focus:border-primary/40"
                     />
                   </div>
                 ))}
@@ -640,7 +949,7 @@ function Settings() {
                   Update Password
                 </button>
               </div>
-              <div className="border-t border-white/8 pt-5">
+              <div className="border-t border-border pt-5">
                 <h3 className="text-sm font-semibold mb-1">Two-Factor Authentication</h3>
                 <p className="text-xs text-muted-foreground mb-3">Add an extra layer of security to your account.</p>
                 <button className="rounded-xl border border-primary/30 bg-primary/10 px-4 py-2 text-sm font-semibold text-primary hover:bg-primary/20 transition">
@@ -674,14 +983,14 @@ function Settings() {
                     <div className="font-semibold text-sm">Pro Plan</div>
                     <div className="text-xs text-muted-foreground">$29/month · Renews July 1, 2025</div>
                   </div>
-                  <button className="rounded-lg border border-white/12 bg-white/5 px-3 py-1.5 text-xs font-medium hover:bg-white/10 transition">
+                  <button className="rounded-lg border border-border bg-gray-50 px-3 py-1.5 text-xs font-medium hover:bg-purple-50 transition">
                     Manage
                   </button>
                 </div>
               </div>
               <div>
                 <h3 className="text-sm font-semibold mb-3">Payment Method</h3>
-                <div className="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 p-3">
+                <div className="flex items-center justify-between rounded-xl border border-border bg-gray-50 p-3">
                   <div className="flex items-center gap-3">
                     <CreditCard className="h-5 w-5 text-muted-foreground" />
                     <div>
