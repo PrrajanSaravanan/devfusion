@@ -316,24 +316,24 @@ function PostProject() {
               {/* Budget + Deadline */}
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label="Budget">
-                  <div className="relative">
-                    <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+                  <div className="flex items-center gap-2 rounded-xl border border-border bg-[#f9f8ff] px-3 py-2 transition focus-within:border-primary/40 focus-within:ring-2 focus-within:ring-primary/10">
+                    <DollarSign className="h-4 w-4 shrink-0 text-muted-foreground" />
                     <input
                       value={budget}
                       onChange={(e) => setBudget(e.target.value)}
                       placeholder="$8k–$12k"
-                      className="input-base pl-9"
+                      className="flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
                     />
                   </div>
                 </Field>
                 <Field label="Deadline / Duration">
-                  <div className="relative">
-                    <Clock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+                  <div className="flex items-center gap-2 rounded-xl border border-border bg-[#f9f8ff] px-3 py-2 transition focus-within:border-primary/40 focus-within:ring-2 focus-within:ring-primary/10">
+                    <Clock className="h-4 w-4 shrink-0 text-muted-foreground" />
                     <input
                       value={deadline}
                       onChange={(e) => setDeadline(e.target.value)}
                       placeholder="6 weeks"
-                      className="input-base pl-9"
+                      className="flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
                     />
                   </div>
                 </Field>

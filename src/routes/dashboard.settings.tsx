@@ -897,7 +897,7 @@ function Settings() {
   const [tab, setTab] = useState("profile");
 
   return (
-    <DashboardShell variant="freelancer" title="Settings" subtitle="Manage your account, skills, security, and preferences.">
+    <DashboardShell title="Settings" subtitle="Manage your account, skills, security, and preferences.">
       <div className="grid gap-4 lg:grid-cols-[200px_1fr]">
         {/* Tab list */}
         <div className="space-y-1 h-fit">

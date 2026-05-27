@@ -5,7 +5,7 @@ import { Message } from "../models/Message.js";
 import { AppError } from "../middleware/error.js";
 
 export const sendMessageSchema = z.object({
-  receiverId: z.string().min(1),
+  receiver: z.string().min(1),
   content: z.string().min(1),
 });
 
@@ -83,14 +83,15 @@ export async function getConversation(req: Request, res: Response, next: NextFun
 
 export async function sendMessage(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    const { receiverId, content } = req.body as z.infer<typeof sendMessageSchema>;
+    const { receiver, content } = req.body as z.infer<typeof sendMessageSchema>;
     const message = await Message.create({
       sender: req.user!.id,
-      receiver: receiverId,
+      receiver,
       content,
     });
-    const populated = await message.populate("sender", "name avatar");
-    res.status(201).json({ success: true, data: populated });
+    await message.populate("sender", "name avatar");
+    await message.populate("receiver", "name avatar");
+    res.status(201).json({ success: true, data: message });
   } catch (err) {
     next(err);
   }

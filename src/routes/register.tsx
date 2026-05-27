@@ -8,6 +8,7 @@ import { ArrowRight, ArrowLeft, Sparkles, User, Mail, Lock, Eye, EyeOff, Check }
 import { Logo } from "@/components/Logo";
 import { FloatingParticles } from "@/components/ui/FloatingParticles";
 import { useAuth } from "@/store/auth";
+import { getHomeDashboardPath, setPreferredDashboard } from "@/lib/dashboard-variant";
 
 const step1Schema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
@@ -254,7 +255,12 @@ function Register() {
                 </p>
                 <div className="mt-6 space-y-3">
                   <button
-                    onClick={() => navigate({ to: role === "client" ? "/client" : "/dashboard" })}
+                    onClick={() => {
+                      const r = useAuth.getState().user?.role ?? useAuth.getState().role;
+                      if (r === "client") setPreferredDashboard("client");
+                      else if (r === "freelancer") setPreferredDashboard("freelancer");
+                      navigate({ to: getHomeDashboardPath(r) });
+                    }}
                     className="w-full rounded-xl bg-gradient-primary py-2.5 text-sm font-semibold text-white shadow-glow hover:opacity-90 transition"
                   >
                     Go to Dashboard

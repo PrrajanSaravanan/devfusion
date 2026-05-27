@@ -364,6 +364,31 @@
     border-radius: 6px;
   }
 
+  /* ── Form inputs ─────────────────────────── */
+  .input-base {
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.75rem;
+    border: 1px solid var(--color-border);
+    background: #f9f8ff;
+    font-size: 0.875rem;
+    color: var(--color-foreground);
+    outline: none;
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  .input-base:focus {
+    border-color: rgba(124, 58, 237, 0.4);
+    box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.08);
+  }
+  .input-base::placeholder {
+    color: var(--color-muted-foreground);
+    opacity: 1;
+  }
+  .input-base:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
   /* ── Tag / badge styles ───────────────────── */
   .skill-tag {
     display: inline-flex;

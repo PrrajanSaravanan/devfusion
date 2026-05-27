@@ -14,7 +14,7 @@ function Contracts() {
   const contracts = apiContracts ?? [];
 
   return (
-    <DashboardShell variant="freelancer" title="Contracts" subtitle="Track your active and completed contracts.">
+    <DashboardShell title="Contracts" subtitle="Track your active and completed contracts.">
       <div className="space-y-4">
         {contracts.map((c: any, i: number) => {
           const budgetNum = c.budget;

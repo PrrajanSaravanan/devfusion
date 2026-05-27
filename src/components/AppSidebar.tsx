@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { Logo } from "./Logo";
 import { useAuth } from "@/store/auth";
+import { setPreferredDashboard } from "@/lib/dashboard-variant";
 
 const freelancerItems = [
   { to: "/dashboard",           label: "Dashboard",        icon: LayoutDashboard },
@@ -76,6 +77,7 @@ export function AppSidebar({ variant }: { variant: "freelancer" | "client" }) {
           <div className="grid grid-cols-2 gap-1 rounded-xl border border-sidebar-border bg-white p-1 text-xs">
             <Link
               to="/dashboard"
+              onClick={() => setPreferredDashboard("freelancer")}
               className={`rounded-lg px-2 py-1.5 text-center font-medium transition ${
                 variant === "freelancer"
                   ? "bg-primary text-white shadow-sm"
@@ -86,6 +88,7 @@ export function AppSidebar({ variant }: { variant: "freelancer" | "client" }) {
             </Link>
             <Link
               to="/client"
+              onClick={() => setPreferredDashboard("client")}
               className={`rounded-lg px-2 py-1.5 text-center font-medium transition ${
                 variant === "client"
                   ? "bg-primary text-white shadow-sm"

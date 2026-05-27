@@ -119,7 +119,7 @@ function FreelancerProfile() {
                   {/* Message button */}
                   <div className="mt-4">
                     <button
-                      onClick={() => navigate({ to: "/dashboard/messages" })}
+                      onClick={() => navigate({ to: "/dashboard/messages", search: { to: id } })}
                       className="inline-flex items-center gap-2 rounded-xl bg-gradient-primary px-5 py-2.5 text-sm font-semibold text-white shadow-glow hover:opacity-90 transition"
                     >
                       <MessageSquare className="h-4 w-4" />

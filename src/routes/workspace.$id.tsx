@@ -40,7 +40,7 @@ function Workspace() {
   const [input, setInput] = useState("");
 
   return (
-    <DashboardShell variant="freelancer" title="" subtitle="">
+    <DashboardShell title="Project workspace" subtitle="">
       <div className="flex gap-0 rounded-2xl border border-border overflow-hidden" style={{ height: "calc(100vh - 10rem)" }}>
         {/* Chat */}
         <div className="flex flex-1 flex-col min-w-0">

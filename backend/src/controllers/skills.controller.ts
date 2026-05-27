@@ -77,7 +77,7 @@ export async function deleteSkill(req: Request, res: Response, next: NextFunctio
 export async function verifySkill(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     const { score } = req.body as z.infer<typeof verifySkillSchema>;
-    if (score < 60) throw new AppError(400, "Score below passing threshold (60%)");
+    if (score < 70) throw new AppError(400, "Score below passing threshold (7/10 correct required)");
 
     const user = await User.findById(req.user!.id);
     if (!user) throw new AppError(404, "User not found");

@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { Briefcase, User, Sparkles, Check } from "lucide-react";
 import { useAuth, type Role } from "@/store/auth";
+import { getHomeDashboardPath, setPreferredDashboard } from "@/lib/dashboard-variant";
 
 export const Route = createFileRoute("/role")({
   head: () => ({ meta: [{ title: "Choose your role — TalentStage" }] }),
@@ -40,7 +41,12 @@ function RolePage() {
           );
         })}
         <Button className="mt-2 h-11 bg-gradient-primary text-white shadow-glow"
-          onClick={() => { setRole(sel); nav({ to: sel === "client" ? "/client" : "/dashboard" }); }}>
+          onClick={() => {
+            setRole(sel);
+            if (sel === "client") setPreferredDashboard("client");
+            else if (sel === "freelancer") setPreferredDashboard("freelancer");
+            nav({ to: getHomeDashboardPath(sel) });
+          }}>
           Continue
         </Button>
       </div>

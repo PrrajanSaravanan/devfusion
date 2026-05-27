@@ -1,21 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { motion } from "framer-motion";
-import { useState } from "react";
 import { DashboardShell } from "@/components/DashboardShell";
-import {
-  TrendingUp, Users, Briefcase, DollarSign, Sparkles, Star, ArrowRight, Zap,
-} from "lucide-react";
+import { Users, Briefcase, DollarSign, Sparkles } from "lucide-react";
 import { useFreelancers, useMyProjects } from "@/hooks/useApi";
 import { useAuth } from "@/store/auth";
 import { FreelancerCard } from "@/components/FreelancerCard";
-import {
-  BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid,
-} from "recharts";
-
-const BUDGET_SERIES = [
-  { m: "Jan", v: 12000 }, { m: "Feb", v: 8000 }, { m: "Mar", v: 15000 },
-  { m: "Apr", v: 9500 }, { m: "May", v: 17000 }, { m: "Jun", v: 14000 },
-];
 
 export const Route = createFileRoute("/client/")({
   head: () => ({ meta: [{ title: "Client Dashboard — TalentStage" }] }),
@@ -53,27 +41,7 @@ function ClientDashboard() {
         ))}
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-3 mb-4">
-        {/* Budget chart */}
-        <div className="lg:col-span-2 rounded-2xl border border-border bg-white p-5 ">
-          <h3 className="text-sm font-semibold font-display mb-4">Budget Analytics (6 months)</h3>
-          <div className="h-52">
-            <ResponsiveContainer>
-              <BarChart data={BUDGET_SERIES}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#f3f0fb" />
-                <XAxis dataKey="m" stroke="#9ca3af" fontSize={11} tickLine={false} axisLine={false} />
-                <YAxis stroke="#9ca3af" fontSize={11} tickLine={false} axisLine={false} tickFormatter={(v) => `$${v / 1000}k`} />
-                <Tooltip
-                  contentStyle={{ background: "rgba(255,255,255,0.98)", border: "1px solid #ede9f8", borderRadius: 12, fontSize: 12 }}
-                  formatter={(v: number) => [`$${v.toLocaleString()}`, "Spend"]}
-                />
-                <Bar dataKey="v" name="Spend" fill="#8B5CF6" radius={[6, 6, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-
-        {/* Active projects */}
+      <div className="mb-4">
         <div className="rounded-2xl border border-border bg-white p-5 ">
           <h3 className="text-sm font-semibold font-display mb-4">Open Projects</h3>
           <div className="space-y-3">

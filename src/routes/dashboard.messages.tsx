@@ -1,18 +1,21 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { motion, AnimatePresence } from "framer-motion";
 import { useState, useRef, useEffect } from "react";
+import { z } from "zod";
 import { DashboardShell } from "@/components/DashboardShell";
-import { Send, Paperclip, Search, MoreHorizontal, Phone, Video, MessageSquare } from "lucide-react";
-import { useConversations, useConversation, useSendMessage } from "@/hooks/useApi";
+import { Send, Paperclip, Search, MoreHorizontal, MessageSquare } from "lucide-react";
+import { useConversations, useConversation, useSendMessage, useFreelancer } from "@/hooks/useApi";
 import { useAuth } from "@/store/auth";
 
 export const Route = createFileRoute("/dashboard/messages")({
+  validateSearch: z.object({ to: z.string().optional() }),
   head: () => ({ meta: [{ title: "Messages — TalentStage" }] }),
   component: Messages,
 });
 
 function Messages() {
-  const [activeId, setActiveId] = useState<string | null>(null);
+  const { to } = Route.useSearch();
+  const [activeId, setActiveId] = useState<string | null>(to ?? null);
   const [input, setInput] = useState("");
   const bottomRef = useRef<HTMLDivElement>(null);
 
@@ -21,12 +24,17 @@ function Messages() {
   const { data: apiMessages } = useConversation(activeId ?? "");
   const sendMessage = useSendMessage();
 
-  // Set first conversation as active when loaded
+  // Set first conversation as active only if no target was passed via search param
   useEffect(() => {
     if (conversations?.length && !activeId) {
       setActiveId(conversations[0].partner._id);
     }
   }, [conversations, activeId]);
+
+  // If navigated here with ?to=<id>, update activeId when it changes
+  useEffect(() => {
+    if (to) setActiveId(to);
+  }, [to]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -44,7 +52,23 @@ function Messages() {
       }))
     : [];
 
-  const currentConv = convList.find((c) => c.id === activeId);
+  // If activeId points to someone not yet in the conversation list (new conversation),
+  // fetch their info so we can still show the chat window
+  const hasExistingConv = convList.some((c) => c.id === activeId);
+  const { data: targetUser } = useFreelancer(activeId && !hasExistingConv ? activeId : "");
+
+  const currentConv =
+    convList.find((c) => c.id === activeId) ??
+    (targetUser && activeId
+      ? {
+          id: activeId,
+          avatar: targetUser.avatar || targetUser.name?.slice(0, 2).toUpperCase() || "?",
+          name: targetUser.name,
+          preview: "",
+          time: "",
+          unread: false,
+        }
+      : null);
 
   // Chat messages
   const chatMessages = apiMessages
@@ -62,7 +86,7 @@ function Messages() {
   };
 
   return (
-    <DashboardShell variant="freelancer" title="Messages" subtitle="Communicate with your clients and collaborators.">
+    <DashboardShell title="Messages" subtitle="Communicate with your clients and collaborators.">
       <div className="flex gap-0 rounded-2xl border border-border overflow-hidden" style={{ height: "calc(100vh - 14rem)" }}>
         {/* Conversation list */}
         <div className="w-72 shrink-0 border-r border-border bg-white flex flex-col">
@@ -130,12 +154,6 @@ function Messages() {
                 </div>
                 <div className="flex items-center gap-2">
                   <button className="rounded-lg p-2 text-muted-foreground hover:bg-gray-50 hover:text-foreground transition">
-                    <Phone className="h-4 w-4" />
-                  </button>
-                  <button className="rounded-lg p-2 text-muted-foreground hover:bg-gray-50 hover:text-foreground transition">
-                    <Video className="h-4 w-4" />
-                  </button>
-                  <button className="rounded-lg p-2 text-muted-foreground hover:bg-gray-50 hover:text-foreground transition">
                     <MoreHorizontal className="h-4 w-4" />
                   </button>
                 </div>
@@ -165,20 +183,6 @@ function Messages() {
                     </motion.div>
                   ))}
                 </AnimatePresence>
-
-                {/* Typing indicator */}
-                <div className="flex justify-start">
-                  <div className="bg-card/80 border border-border rounded-2xl rounded-bl-sm px-4 py-3 flex items-center gap-1">
-                    {[0, 1, 2].map((i) => (
-                      <motion.span
-                        key={i}
-                        animate={{ y: [0, -4, 0] }}
-                        transition={{ duration: 0.6, repeat: Infinity, delay: i * 0.15 }}
-                        className="h-1.5 w-1.5 rounded-full bg-muted-foreground"
-                      />
-                    ))}
-                  </div>
-                </div>
 
                 <div ref={bottomRef} />
               </div>

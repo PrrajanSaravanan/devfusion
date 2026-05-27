@@ -105,7 +105,11 @@ export const useAuth = create<AuthState>((set, get) => ({
     if (!getAccessToken()) return;
     set({ loading: true });
     try {
-      const user = await api.get<AuthUser>("/users/me");
+      const raw = await api.get<AuthUser & { _id?: string }>("/users/me");
+      const user: AuthUser = {
+        ...raw,
+        id: raw.id ?? raw._id ?? "",
+      };
       set({ user, email: user.email, role: user.role, loading: false });
     } catch {
       clearTokens();

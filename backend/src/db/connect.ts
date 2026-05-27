@@ -1,8 +1,18 @@
+import dns from "node:dns";
 import mongoose from "mongoose";
 
 export async function connectDB(): Promise<void> {
   const uri = process.env.MONGODB_URI;
   const allowMemory = process.env.USE_IN_MEMORY_DB === "true";
+
+  if (uri?.startsWith("mongodb+srv://") && process.platform === "win32") {
+    dns.setServers(
+      process.env.DNS_SERVERS?.split(",").map((s) => s.trim()) ?? [
+        "8.8.8.8",
+        "1.1.1.1",
+      ]
+    );
+  }
 
   mongoose.connection.on("connected", () =>
     console.log("✅  MongoDB connected:", mongoose.connection.name)

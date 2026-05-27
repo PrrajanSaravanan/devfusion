@@ -78,7 +78,6 @@ const userSchema = new Schema<IUser>(
   { timestamps: true }
 );
 
-userSchema.index({ email: 1 });
 userSchema.index({ role: 1, category: 1 });
 userSchema.index({ topSkills: 1 });
 
