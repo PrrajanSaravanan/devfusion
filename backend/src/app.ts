@@ -15,6 +15,19 @@ function getAllowedOrigins(): string[] {
     .filter(Boolean);
 }
 
+function isOriginAllowed(origin: string, allowed: string[]): boolean {
+  if (allowed.includes("*")) return true;
+  if (allowed.includes(origin)) return true;
+  if (process.env.ALLOW_VERCEL_ORIGINS === "false") return false;
+  try {
+    const { protocol, hostname } = new URL(origin);
+    if (protocol === "https:" && hostname.endsWith(".vercel.app")) return true;
+  } catch {
+    /* invalid origin */
+  }
+  return false;
+}
+
 export function createApp() {
   const app = express();
 
@@ -46,8 +59,7 @@ export function createApp() {
         ) {
           return cb(null, true);
         }
-        if (allowed.includes("*")) return cb(null, true);
-        if (allowed.includes(origin)) return cb(null, true);
+        if (isOriginAllowed(origin, allowed)) return cb(null, true);
         return cb(null, false);
       },
       credentials: true,

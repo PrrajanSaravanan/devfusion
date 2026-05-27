@@ -1,7 +1,10 @@
 {
   "framework": "vite",
-  "installCommand": "npm i",
+  "installCommand": "npm ci --include=dev",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "env": {
+    "VITE_API_URL": "https://devfusion-0j0l.onrender.com/api"
+  },
   "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
 }
