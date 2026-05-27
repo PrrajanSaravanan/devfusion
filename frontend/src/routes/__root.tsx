@@ -4,14 +4,10 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
-  HeadContent,
-  Scripts,
 } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useAuth } from "../store/auth";
 import { getAccessToken } from "../lib/api";
-
-import appCss from "../styles.css?url";
 
 function NotFoundComponent() {
   return (
@@ -71,45 +67,10 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  head: () => ({
-    meta: [
-      { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "TalentStage — AI-Powered Creator & Freelancer Marketplace" },
-      { name: "description", content: "Hire elite freelancers with AI-powered matching, verified skills, and milestone-based payments. Join TalentStage today." },
-      { name: "author", content: "TalentStage" },
-      { property: "og:title", content: "TalentStage — AI-Powered Creator & Freelancer Marketplace" },
-      { property: "og:description", content: "AI matching. Verified skills. Milestone-based payments." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@TalentStage" },
-    ],
-    links: [
-      {
-        rel: "stylesheet",
-        href: appCss,
-      },
-    ],
-  }),
-  shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
   errorComponent: ErrorComponent,
 });
-
-function RootShell({ children }: { children: React.ReactNode }) {
-  return (
-    <html lang="en">
-      <head>
-        <HeadContent />
-      </head>
-      <body>
-        {children}
-        <Scripts />
-      </body>
-    </html>
-  );
-}
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
