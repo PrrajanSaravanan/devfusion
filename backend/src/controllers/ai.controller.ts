@@ -34,7 +34,7 @@ export async function matchFreelancers(req: Request, res: Response, next: NextFu
     const { skills } = req.body as z.infer<typeof matchSchema>;
 
     const freelancers = await User.find({ role: { $in: ["freelancer", "both"] } })
-      .select("name avatar title rating reviews hourlyRate match isVerified available location topSkills completedProjects responseTime category")
+      .select("name avatar title rating reviews hourlyRate match isVerified available location topSkills completedProjects responseTime category isPro")
       .lean();
 
     const results = computeMatches(

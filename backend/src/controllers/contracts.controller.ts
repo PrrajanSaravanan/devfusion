@@ -90,12 +90,25 @@ export async function completeMilestone(req: Request, res: Response, next: NextF
     await contract.save();
 
     if (amount) {
+      const COMMISSION_RATE = 0.10;
+      const commission = Math.round(amount * COMMISSION_RATE * 100) / 100;
+      const freelancerNet = Math.round((amount - commission) * 100) / 100;
+
       await Transaction.create({
         user: contract.freelancer,
         type: "Payment",
-        amount,
+        amount: freelancerNet,
         project: contract.projectTitle,
-        description: `Milestone ${contract.completedMilestones}/${contract.milestones} — ${contract.projectTitle}`,
+        description: `Milestone ${contract.completedMilestones}/${contract.milestones} — ${contract.projectTitle} (net after 10% platform fee)`,
+        status: "Completed",
+      });
+
+      await Transaction.create({
+        user: contract.client,
+        type: "Commission",
+        amount: commission,
+        project: contract.projectTitle,
+        description: `Platform fee (10%) — ${contract.projectTitle}`,
         status: "Completed",
       });
     }

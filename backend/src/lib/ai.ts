@@ -40,6 +40,7 @@ export function computeMatches<T extends {
   completedProjects: number;
   name: string;
   hourlyRate: number;
+  isPro?: boolean;
 }>(freelancers: T[], skillsString: string): (T & {
   matchScore: number;
   matchedSkills: string[];
@@ -60,8 +61,9 @@ export function computeMatches<T extends {
         wanted.length > 0 ? (matchedSkills.length / wanted.length) * 100 : 50;
       const qualityScore = f.match || 80;
       const ratingScore = Math.max(0, (f.rating - 4.0) * 100);
+      const proBoost = f.isPro ? 8 : 0;
       const matchScore = Math.round(
-        skillsScore * 0.45 + qualityScore * 0.3 + ratingScore * 0.25
+        skillsScore * 0.45 + qualityScore * 0.3 + ratingScore * 0.25 + proBoost
       );
 
       const reasons: string[] = [];
@@ -70,6 +72,7 @@ export function computeMatches<T extends {
       if (f.rating >= 4.8) reasons.push(`Top-rated: ${f.rating}★`);
       if (f.completedProjects >= 50)
         reasons.push(`${f.completedProjects} completed projects`);
+      if (f.isPro) reasons.push("Pro Freelancer");
 
       return { ...f, matchScore, matchedSkills, reasons };
     })

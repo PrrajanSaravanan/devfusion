@@ -4,6 +4,34 @@ import { User } from "../models/User.js";
 import { AppError } from "../middleware/error.js";
 import { Portfolio } from "../models/Portfolio.js";
 
+interface CompletenessSection {
+  label: string;
+  done: boolean;
+  tip: string;
+}
+
+function computeCompleteness(user: Record<string, unknown>, portfolioCount: number): {
+  score: number;
+  sections: CompletenessSection[];
+} {
+  const sections: CompletenessSection[] = [
+    { label: "Full name",       done: !!user.name,                          tip: "Add your full name" },
+    { label: "Profile title",   done: !!(user.title as string)?.trim(),     tip: "Add a short professional title" },
+    { label: "Bio",             done: !!(user.bio as string)?.trim(),       tip: "Write a bio (at least 1 sentence)" },
+    { label: "Location",        done: !!(user.location as string)?.trim(),  tip: "Add your city or country" },
+    { label: "Category",        done: !!(user.category as string)?.trim(),  tip: "Select your main service category" },
+    { label: "Hourly rate",     done: (user.hourlyRate as number) > 0,      tip: "Set your hourly rate" },
+    { label: "Top skills",      done: (user.topSkills as string[])?.length >= 3, tip: "Add at least 3 top skills" },
+    { label: "Portfolio item",  done: portfolioCount > 0,                   tip: "Add at least one portfolio project" },
+    { label: "Verified skill",  done: (user.skills as { verified: boolean }[])?.some((s) => s.verified), tip: "Complete a skill verification quiz" },
+    { label: "Identity verify", done: (user.verificationStatus as string) === "verified", tip: "Submit identity verification" },
+  ];
+
+  const done = sections.filter((s) => s.done).length;
+  const score = Math.round((done / sections.length) * 100);
+  return { score, sections };
+}
+
 export const updateProfileSchema = z.object({
   name: z.string().min(1).optional(),
   title: z.string().optional(),
@@ -91,6 +119,21 @@ export async function requestVerification(req: Request, res: Response, next: Nex
     user.verificationStatus = "pending";
     await user.save();
     res.json({ success: true, data: { verificationStatus: "pending" } });
+  } catch (err) {
+    next(err);
+  }
+}
+
+// GET /api/users/me/completeness
+export async function getCompleteness(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const user = await User.findById(req.user!.id).lean();
+    if (!user) throw new AppError(404, "User not found");
+
+    const portfolioCount = await Portfolio.countDocuments({ user: req.user!.id });
+    const result = computeCompleteness(user as Record<string, unknown>, portfolioCount);
+
+    res.json({ success: true, data: result });
   } catch (err) {
     next(err);
   }

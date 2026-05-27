@@ -13,6 +13,9 @@ import savedRoutes from "./saved.js";
 import communityRoutes from "./community.js";
 import aiRoutes from "./ai.js";
 import reviewRoutes from "./reviews.js";
+import subscriptionRoutes from "./subscription.js";
+import challengeRoutes from "./challenges.js";
+import mentorshipRoutes from "./mentorship.js";
 
 const router = Router();
 
@@ -30,5 +33,8 @@ router.use("/saved", savedRoutes);
 router.use("/community", communityRoutes);
 router.use("/ai", aiRoutes);
 router.use("/reviews", reviewRoutes);
+router.use("/subscription", subscriptionRoutes);
+router.use("/challenges", challengeRoutes);
+router.use("/mentorship", mentorshipRoutes);
 
 export default router;

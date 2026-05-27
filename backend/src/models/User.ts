@@ -31,6 +31,8 @@ export interface IUser extends Document {
   responseTime: string;
   topSkills: string[];
   skills: ISkill[];
+  isPro: boolean;
+  proExpiresAt?: Date;
   refreshToken?: string;
   createdAt: Date;
   updatedAt: Date;
@@ -69,6 +71,8 @@ const userSchema = new Schema<IUser>(
     responseTime: { type: String, default: "< 4h" },
     topSkills: [{ type: String }],
     skills: [skillSchema],
+    isPro: { type: Boolean, default: false },
+    proExpiresAt: Date,
     refreshToken: String,
   },
   { timestamps: true }

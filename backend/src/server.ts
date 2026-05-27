@@ -1,4 +1,8 @@
 import "dotenv/config";
+// Disable TLS cert verification in dev — Windows Node.js doesn't trust Atlas's CA by default
+if (process.env.NODE_ENV !== "production") {
+  process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
+}
 import { createApp } from "./app.js";
 import { connectDB } from "./db/connect.js";
 
