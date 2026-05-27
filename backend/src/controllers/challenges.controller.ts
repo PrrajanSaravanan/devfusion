@@ -106,7 +106,9 @@ export async function featureWinner(req: Request, res: Response, next: NextFunct
     const challenge = await SkillChallenge.findById(req.params.id);
     if (!challenge) throw new AppError(404, "Challenge not found");
 
-    const sub = challenge.submissions.id(req.params.submissionId);
+    const sub = challenge.submissions.find(
+      (s) => s._id.toString() === req.params.submissionId
+    );
     if (!sub) throw new AppError(404, "Submission not found");
 
     // Clear previous featured

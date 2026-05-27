@@ -3,6 +3,11 @@ import { z } from "zod";
 import { User } from "../models/User.js";
 import { AppError } from "../middleware/error.js";
 import { Types } from "mongoose";
+import type { ISkill } from "../models/User.js";
+
+function findSkillById(skills: ISkill[], skillId: string): ISkill | undefined {
+  return skills.find((s) => s._id.toString() === skillId);
+}
 
 export const addSkillSchema = z.object({
   name: z.string().min(1),
@@ -47,7 +52,7 @@ export async function updateSkill(req: Request, res: Response, next: NextFunctio
     const user = await User.findById(req.user!.id);
     if (!user) throw new AppError(404, "User not found");
 
-    const skill = user.skills.id(req.params.skillId);
+    const skill = findSkillById(user.skills, req.params.skillId);
     if (!skill) throw new AppError(404, "Skill not found");
     if (level) skill.level = level as "Beginner" | "Intermediate" | "Advanced" | "Expert";
     await user.save();
@@ -63,9 +68,9 @@ export async function deleteSkill(req: Request, res: Response, next: NextFunctio
     const user = await User.findById(req.user!.id);
     if (!user) throw new AppError(404, "User not found");
 
-    const skill = user.skills.id(req.params.skillId);
-    if (!skill) throw new AppError(404, "Skill not found");
-    skill.deleteOne();
+    const idx = user.skills.findIndex((s) => s._id.toString() === req.params.skillId);
+    if (idx === -1) throw new AppError(404, "Skill not found");
+    user.skills.splice(idx, 1);
     await user.save();
 
     res.json({ success: true, data: user.skills });
@@ -82,7 +87,7 @@ export async function verifySkill(req: Request, res: Response, next: NextFunctio
     const user = await User.findById(req.user!.id);
     if (!user) throw new AppError(404, "User not found");
 
-    const skill = user.skills.id(req.params.skillId);
+    const skill = findSkillById(user.skills, req.params.skillId);
     if (!skill) throw new AppError(404, "Skill not found");
 
     skill.verified = true;

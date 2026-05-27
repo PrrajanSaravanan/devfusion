@@ -19,9 +19,9 @@ export const loginSchema = z.object({
 });
 
 function safeUser(user: InstanceType<typeof User>) {
-  const obj = user.toObject();
-  delete (obj as Record<string, unknown>).passwordHash;
-  delete (obj as Record<string, unknown>).refreshToken;
+  const obj = user.toObject() as unknown as Record<string, unknown>;
+  delete obj.passwordHash;
+  delete obj.refreshToken;
   return obj;
 }
 
