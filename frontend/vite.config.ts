@@ -6,9 +6,16 @@
 // You can pass additional config via defineConfig({ vite: { ... } }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
+// When deploying to Vercel (VERCEL=1 is auto-set by Vercel CI), disable the
+// @cloudflare/vite-plugin. Without it, TanStack Start produces dist/client/index.html
+// as a static SPA entry, which Vercel's SPA rewrite in vercel.json can serve.
+// When building for Cloudflare Workers locally / in CF CI, the plugin stays active.
+const isVercel = !!process.env.VERCEL;
+
 // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
 // @cloudflare/vite-plugin builds from this — wrangler.jsonc main alone is insufficient.
 export default defineConfig({
+  cloudflare: isVercel ? false : undefined,
   tanstackStart: {
     server: { entry: "server" },
   },
