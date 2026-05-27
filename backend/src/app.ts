@@ -19,7 +19,19 @@ export function createApp() {
   const app = express();
 
   // ── Security ──────────────────────────────────────────────────────────────────
-  app.use(helmet());
+  if (process.env.NODE_ENV === "production") {
+    // Render/most PaaS sit behind a proxy; needed for correct req.ip / secure headers.
+    app.set("trust proxy", 1);
+  }
+
+  app.use(
+    helmet({
+      // If you serve a separate frontend domain, set this to that origin and
+      // enable CSP. Keeping it off by default prevents breaking embedded assets.
+      contentSecurityPolicy: false,
+      crossOriginResourcePolicy: { policy: "cross-origin" },
+    })
+  );
   app.use(compression());
   app.use(
     cors({
@@ -43,9 +55,7 @@ export function createApp() {
   );
 
   // ── Logging ───────────────────────────────────────────────────────────────────
-  if (process.env.NODE_ENV === "production") {
-    app.use(morgan("tiny"));
-  }
+  app.use(morgan(process.env.NODE_ENV === "production" ? "tiny" : "dev"));
 
   // ── Parsing ───────────────────────────────────────────────────────────────────
   app.use(express.json());

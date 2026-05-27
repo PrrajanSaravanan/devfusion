@@ -1,4 +1,6 @@
-const BASE = import.meta.env.VITE_API_URL ?? "http://localhost:4000/api";
+// In dev, Vite proxies `/api` → the backend. In prod, set `VITE_API_URL`
+// to your deployed backend, e.g. `https://devfusion-0j0l.onrender.com/api`.
+const BASE = (import.meta.env.VITE_API_URL as string | undefined) ?? "/api";
 
 // ── Token storage (in-memory + localStorage for persistence) ─────────────────
 const isBrowser = typeof localStorage !== "undefined";
